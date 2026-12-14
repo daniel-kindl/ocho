@@ -220,7 +220,7 @@ private fun SettingsWorkoutSection(
             leadingContent = {
                 Icon(Icons.AutoMirrored.Outlined.VolumeUp, contentDescription = null)
             },
-            headlineContent = { Text(stringResource(R.string.settings_sound)) },
+            content = { Text(stringResource(R.string.settings_sound)) },
             supportingContent = { Text(stringResource(R.string.settings_sound_description)) },
             trailingContent = {
                 Switch(
@@ -233,7 +233,7 @@ private fun SettingsWorkoutSection(
         SettingsDivider()
         ListItem(
             leadingContent = { Icon(painterResource(R.drawable.ic_zap), contentDescription = null) },
-            headlineContent = { Text(stringResource(R.string.settings_vibration)) },
+            content = { Text(stringResource(R.string.settings_vibration)) },
             supportingContent = { Text(stringResource(R.string.settings_vibration_description)) },
             trailingContent = {
                 Switch(
@@ -246,7 +246,7 @@ private fun SettingsWorkoutSection(
         SettingsDivider()
         ListItem(
             leadingContent = { Icon(painterResource(R.drawable.ic_rotate_cw), contentDescription = null) },
-            headlineContent = { Text(stringResource(R.string.settings_countdown_beeps)) },
+            content = { Text(stringResource(R.string.settings_countdown_beeps)) },
             supportingContent = { Text(stringResource(R.string.settings_countdown_beeps_description)) },
             trailingContent = {
                 Switch(
@@ -281,7 +281,7 @@ private fun SettingsNotificationsSection(
     SettingsGroup(title = stringResource(R.string.settings_notifications)) {
         ListItem(
             leadingContent = { Icon(Icons.Outlined.Notifications, contentDescription = null) },
-            headlineContent = { Text(stringResource(R.string.settings_notifications)) },
+            content = { Text(stringResource(R.string.settings_notifications)) },
             supportingContent = {
                 Text(
                     stringResource(
@@ -332,7 +332,7 @@ private fun SettingsNotificationsSection(
 private fun SettingsAboutSection(actions: SettingsContentActions) {
     SettingsGroup(title = stringResource(R.string.settings_group_about)) {
         ListItem(
-            headlineContent = { Text(stringResource(R.string.settings_feedback)) },
+            content = { Text(stringResource(R.string.settings_feedback)) },
             supportingContent = { Text(stringResource(R.string.settings_feedback_description)) },
             trailingContent = { SettingsChevron() },
             modifier = Modifier.clickable(
@@ -344,7 +344,7 @@ private fun SettingsAboutSection(actions: SettingsContentActions) {
         SettingsDivider()
         // Required, not decorative: bundled notices must travel with every copy.
         ListItem(
-            headlineContent = { Text(stringResource(R.string.settings_licences)) },
+            content = { Text(stringResource(R.string.settings_licences)) },
             supportingContent = { Text(stringResource(R.string.settings_licences_description)) },
             trailingContent = { SettingsChevron() },
             modifier = Modifier.clickable(
@@ -355,7 +355,7 @@ private fun SettingsAboutSection(actions: SettingsContentActions) {
         )
         SettingsDivider()
         ListItem(
-            headlineContent = { Text(stringResource(R.string.settings_privacy_policy)) },
+            content = { Text(stringResource(R.string.settings_privacy_policy)) },
             supportingContent = { Text(stringResource(R.string.settings_privacy_policy_description)) },
             trailingContent = { SettingsChevron() },
             modifier = Modifier.clickable(
