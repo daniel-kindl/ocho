@@ -31,7 +31,9 @@ val devBuildNumber = (project.findProperty("devBuildNumber") as String?)?.toIntO
 
 android {
     namespace = "dev.danielkindl.ocho"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "dev.danielkindl.ocho"
