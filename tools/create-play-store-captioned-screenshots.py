@@ -16,6 +16,9 @@ MUTED = (168, 184, 176, 255)
 FRAME = (75, 90, 82, 255)
 SHELL = (8, 11, 10, 255)
 
+FONT_PATH = Path(__file__).resolve().parents[1] / "app/src/main/res/font/space_grotesk.ttf"
+FONT_WEIGHT_BOLD = 700
+
 FRAMES = (
     {
         "source": "website/public/screenshots/v3/home.png",
@@ -50,18 +53,12 @@ FRAMES = (
 )
 
 
-def load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    candidates = (
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-        "C:\\Windows\\Fonts\\segoeuib.ttf",
-        "C:\\Windows\\Fonts\\arialbd.ttf",
-        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-    )
-    for path in candidates:
-        if Path(path).exists():
-            return ImageFont.truetype(path, size=size)
-    return ImageFont.load_default()
+def load_font(size: int) -> ImageFont.FreeTypeFont:
+    # The app's own display font, from the script's checkout. A system font would make
+    # the captions differ per machine, and Pillow's built-in fallback is unreadable.
+    font = ImageFont.truetype(FONT_PATH, size=size)
+    font.set_variation_by_axes([FONT_WEIGHT_BOLD])
+    return font
 
 
 def rounded_mask(size: tuple[int, int], radius: int) -> Image.Image:
@@ -75,20 +72,20 @@ def draw_centered_text(
     draw: ImageDraw.ImageDraw,
     text: str,
     top: int,
-    font: ImageFont.ImageFont,
+    font: ImageFont.FreeTypeFont,
     fill: tuple[int, int, int, int],
 ) -> int:
+    # The font's line height, not the height of each line's glyphs: a line without
+    # descenders would otherwise pull the next one up.
+    line_height = sum(font.getmetrics())
     y = top
     for line in text.split("\n"):
-        bbox = draw.textbbox((0, 0), line, font=font)
-        w = bbox[2] - bbox[0]
-        h = bbox[3] - bbox[1]
-        draw.text(((CANVAS_W - w) / 2, y), line, font=font, fill=fill)
-        y += h + 12
+        draw.text((CANVAS_W / 2, y), line, font=font, fill=fill, anchor="ma")
+        y += line_height
     return y
 
 
-def compose(repo: Path, spec: dict[str, str], font: ImageFont.ImageFont) -> Path:
+def compose(repo: Path, spec: dict[str, str], font: ImageFont.FreeTypeFont) -> Path:
     source = Image.open(repo / spec["source"]).convert("RGBA")
     canvas = Image.new("RGBA", (CANVAS_W, CANVAS_H), BG)
     draw = ImageDraw.Draw(canvas)
