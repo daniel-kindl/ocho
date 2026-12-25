@@ -56,7 +56,9 @@ FRAMES = (
 def load_font(size: int) -> ImageFont.FreeTypeFont:
     # The app's own display font, from the script's checkout. A system font would make
     # the captions differ per machine, and Pillow's built-in fallback is unreadable.
-    font = ImageFont.truetype(FONT_PATH, size=size)
+    # Pillow gets the open file, because it looks for a missing path in the system fonts.
+    with FONT_PATH.open("rb") as font_file:
+        font = ImageFont.truetype(font_file, size=size)
     font.set_variation_by_axes([FONT_WEIGHT_BOLD])
     return font
 
