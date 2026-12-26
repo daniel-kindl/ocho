@@ -15,9 +15,9 @@ import javax.inject.Inject
 class OnboardingViewModel @Inject constructor(
     private val repository: OnboardingRepository,
 ) : ViewModel() {
-    /** Whether the introduction has already been completed. */
-    val isCompleted: StateFlow<Boolean> = repository.isCompleted()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    /** Whether the introduction has already been completed, or null until that is read. */
+    val isCompleted: StateFlow<Boolean?> = repository.isCompleted()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Stores completion and lets the app continue into its normal first-run flow. */
     fun complete() {

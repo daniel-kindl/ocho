@@ -7,6 +7,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- The introduction no longer flashes at each start of the app. It shows only at the
+  first start.
+
+---
+
 ## [3.7.1] - Unreleased
 
  ### Security
