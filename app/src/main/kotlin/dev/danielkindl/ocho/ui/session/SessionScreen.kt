@@ -26,6 +26,7 @@ import dev.danielkindl.ocho.domain.model.Phase
 import dev.danielkindl.ocho.domain.model.SessionSnapshot
 import dev.danielkindl.ocho.domain.model.SessionStatus
 import dev.danielkindl.ocho.domain.model.WorkoutMode
+import dev.danielkindl.ocho.ui.theme.PhaseTheme
 import dev.danielkindl.ocho.ui.components.PhaseClock
 import dev.danielkindl.ocho.ui.components.PhaseLabel
 import dev.danielkindl.ocho.ui.components.PhaseScaffold
@@ -79,7 +80,7 @@ fun SessionScreen(
 
                 else -> RunningContent(
                     state = state,
-                    onPlate = theme.onPlate,
+                    theme = theme,
                     onPauseResume = {
                         if (state.status == SessionStatus.Paused) {
                             viewModel.resumeSession()
@@ -140,13 +141,15 @@ private fun CompleteContent(state: SessionSnapshot, onPlate: Color, onDone: () -
     }
 }
 
+/** The running or paused session. Internal so that its layout can be tested. */
 @Composable
-private fun RunningContent(
+internal fun RunningContent(
     state: SessionSnapshot,
-    onPlate: Color,
+    theme: PhaseTheme,
     onPauseResume: () -> Unit,
     onStop: () -> Unit,
 ) {
+    val onPlate = theme.onPlate
     val isPaused = state.status == SessionStatus.Paused
     val phaseName = stringResource(
         if (state.phase == Phase.REST) R.string.phase_rest else R.string.phase_work,
@@ -188,7 +191,7 @@ private fun RunningContent(
                 icon = painterResource(
                     if (isPaused) R.drawable.ic_play else R.drawable.ic_pause
                 ),
-                onPlate = onPlate,
+                theme = theme,
                 onClick = onPauseResume,
             )
             SecondarySessionControl(

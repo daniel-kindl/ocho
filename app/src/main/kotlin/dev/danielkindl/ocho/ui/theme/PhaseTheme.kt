@@ -9,7 +9,13 @@ import dev.danielkindl.ocho.domain.model.Phase
  * @property plate full-bleed background colour.
  * @property onPlate text and glyph colour, chosen to clear 4.5:1 against [plate].
  */
-data class PhaseTheme(val plate: Color, val onPlate: Color)
+data class PhaseTheme(val plate: Color, val onPlate: Color) {
+    /** Translucent fill of the primary session control, drawn over [plate]. */
+    val controlFill: Color
+        get() = onPlate.copy(alpha = CONTROL_FILL_ALPHA)
+}
+
+private const val CONTROL_FILL_ALPHA = 0.18f
 
 private val Ink = N950
 private val Paper = N0
