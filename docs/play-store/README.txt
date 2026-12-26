@@ -11,7 +11,9 @@ Phone:             screenshot-01-work.png to screenshot-06-done.png, 1080 x 1920
 7-inch tablet:     tablet-7-home.png, tablet-7-setup.png, tablet-7-work.png
 10-inch tablet:    tablet-10-home.png, tablet-10-setup.png, tablet-10-work.png
 
-Upload them in the order of their numbers. "npm run images" in website/ renders them
+The "Play release" workflow uploads them, the feature graphic and release-notes.txt
+(at most 500 characters) with a release. See docs/PUBLISHING.md. The app icon and the
+video are changed by hand in Play Console. "npm run images" in website/ renders them
 and the feature graphic from the captures in docs/images/captures.
 
 Video

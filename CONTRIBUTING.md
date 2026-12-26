@@ -120,7 +120,7 @@ separate testing channel:
 |---------|-----------------|-------|--------------|
 | GitHub Stable | `dev.danielkindl.ocho` | `releases/latest` | `release.yml`, on a version tag |
 | GitHub Dev | `dev.danielkindl.ocho.dev` | Newest prerelease | `dev-ci.yml`, on every push to `dev` |
-| Play | `dev.danielkindl.ocho` | Google Play | Manual Play Console upload; Google Play-managed |
+| Play | `dev.danielkindl.ocho` | Google Play | `play-release.yml`, started and approved by the maintainer |
 
 `releases/latest` excludes prereleases by GitHub's own definition, so a stable GitHub
 install can never be offered a dev build. The GitHub dev `applicationId` means both

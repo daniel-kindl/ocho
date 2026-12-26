@@ -125,8 +125,7 @@ and use resource shrinking. Mapping files are produced under
 `app/build/outputs/mapping/playRelease/` and `app/build/outputs/mapping/githubRelease/`
 and should be retained privately with crash reports as appropriate.
 
-No automatic protection, installer check, anti-tamper mechanism, or Play upload step
-is configured. Normal AAB packaging, R8, resource shrinking, AAPT2, and Play App
+No automatic protection, installer check or anti-tamper mechanism is configured. Normal AAB packaging, R8, resource shrinking, AAPT2, and Play App
 Signing are compatible build/distribution tools and do not change Ocho's license.
 
 ## GPLv3 and third-party compliance
@@ -149,31 +148,27 @@ platform-only installation dependencies.
 
 ## Google Play release (approval required)
 
-Play publishing is intentionally blocked in CI until the maintainer explicitly
-authorizes enabling it. The release workflow may build and retain the Play AAB as
-an artifact, but it does not upload anything to Google Play. The only Play upload
-path is the explicit manual `workflow_dispatch` candidate described below.
+A push, a merge or a tag never sends anything to Google Play. The release workflow only
+keeps the Play AAB as an artifact, for 14 days. Two workflows can upload, and both need a
+manual start and the approval of the maintainer in the `play-upload` environment.
 
-When Play publishing is authorized, the maintainer must first:
+**Play release** sends a published release to production:
 
-1. Configure the Play listing and Play App Signing intentionally, resolving the key
-   compatibility choice above.
-2. Complete the required store, privacy, and app-content declarations.
-3. Upload the first `bundlePlayRelease` manually, preferably to internal testing, so
-   the Play app and its initial release are established.
-4. Ensure Google Play Automatic Protection, installer checks, anti-tamper, and similar
-   restrictions remain disabled.
+1. Update `docs/play-store/release-notes.txt` and the images in `docs/play-store/`.
+2. Release the version on GitHub, and bring the release into `dev`.
+3. Start **Play release** from the `dev` branch with the version, such as `3.9.0`.
+   `completed` releases it to all users after the review by Google. `draft` leaves the
+   last step to you in Play Console.
+4. Approve the waiting job.
 
-While production access is pending, run **Dev CI** manually from the `dev` branch
-in the GitHub Actions UI and enter the exact API track name of the Closed-testing
-track. This is the only workflow that can upload to Play, and it requires that
-explicit manual dispatch. It uploads a completed Closed-testing candidate and
-retains the matching APK as a GitHub Actions artifact; it does not publish to the
-production track.
+It uploads the AAB that the release workflow built for the tag, the release notes and the
+store images of the default language in one edit, so a failure changes nothing in the store
+(`tools/play-release.mjs`). Keep Google Play Automatic Protection, installer checks,
+anti-tamper and similar restrictions disabled.
 
-After production access is granted, promote the tested Closed-testing release to
-Production in Play Console. A future production-upload workflow must be enabled
-explicitly before CI can upload a production draft.
+**Dev CI**, started from the `dev` branch with the exact API track name of the
+Closed-testing track, uploads a test candidate and keeps the
+matching APK as a GitHub Actions artifact.
 
 ## GitHub Releases
 
