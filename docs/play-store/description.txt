@@ -7,7 +7,7 @@ Four timers
 • Custom: set work, rest and sets, with no rest after the last set. Use it for circuits, boxing rounds, running intervals, kettlebells or stretching
 
 Quick to start
-• Set the times on large numbers: tap plus or minus, drag, or type the exact time
+• Set the times on large numbers: tap plus or minus, drag, or pick the exact time
 • Save presets, and start one or your last workout from the home screen with one tap
 • A short countdown gives you time to put the phone down
 

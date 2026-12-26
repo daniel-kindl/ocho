@@ -12,7 +12,7 @@ Phone:             screenshot-01-work.png to screenshot-06-done.png, 1080 x 1920
 10-inch tablet:    tablet-10-home.png, tablet-10-setup.png, tablet-10-work.png
 
 The "Play release" workflow uploads them, the feature graphic and release-notes.txt
-(at most 500 characters) with a release, and the texts below. See docs/PUBLISHING.md. The
+(at most 500 characters) with a release, and the first two texts below. See docs/PUBLISHING.md. The
 app icon, the title and the short description are changed by hand in Play Console. "npm run images" in website/ renders them
 and the feature graphic from the captures in docs/images/captures.
 
@@ -28,7 +28,7 @@ send the title and the short description: after a change here, paste them into P
 
 People find the app with the words in these texts. Use each search word where it reads
 naturally, and do not list or repeat them: Google Play rejects that. "Free" and "No ads" are
-not allowed in the title, and prices, offers and rankings in none of the texts.
+not allowed in the title. Prices, offers and rankings are not allowed in any of the texts.
 
 Video
 -----
