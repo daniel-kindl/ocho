@@ -18,7 +18,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.danielkindl.ocho.R
 import dev.danielkindl.ocho.core.format.formatCountdown
-import dev.danielkindl.ocho.core.format.formatElapsed
 import dev.danielkindl.ocho.domain.model.Phase
 import dev.danielkindl.ocho.domain.model.SessionSnapshot
 import dev.danielkindl.ocho.domain.model.SessionStatus
@@ -123,7 +122,7 @@ private fun CompleteContent(state: SessionSnapshot, onPlate: Color, onDone: () -
             )
         },
     ) {
-        PhaseClock(state.elapsedMillis.formatElapsed(), onPlate)
+        PhaseClock(state.elapsedMillis.formatCountdown(), onPlate)
         // An AMRAP has only the rounds the athlete counted. None is left out rather
         // than shown as zero, since not everyone counts them here.
         val rounds = if (state.mode == WorkoutMode.AMRAP) state.countedRounds else state.totalRounds

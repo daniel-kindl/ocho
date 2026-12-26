@@ -39,6 +39,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   dark prepare colours are slightly darker for this.
 - Cards and dialogs use Ocho's green-grey instead of purple-grey.
 - The status bar icons stay visible in the light theme after a workout.
+- The final screen shows the time like the other screens: "1:00", not "01:00".
 - "Not now" on the notification question is remembered. Before, the question came back
   at each start of the app.
 

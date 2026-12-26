@@ -14,7 +14,7 @@ fun sessionProgress(elapsedMillis: Long, totalDurationMillis: Long): Float {
 }
 
 /**
- * Formats remaining time for the large countdown numeral, as `M:SS`.
+ * Formats a time for the large numeral, as `M:SS`: the countdown, and the total at the end.
  *
  * Unpadded minutes keep the glyph count down on the dominant on-screen element.
  * Negative input clamps to zero: the engine can report a slightly negative
