@@ -80,14 +80,14 @@ app/src/main/kotlin/dev/danielkindl/ocho/       # shared source
 │   └── repository/     DataStore implementations over a shared JsonListDataStore
 ├── di/                 Shared Hilt bindings and build-type-dependent preset setup
 └── ui/
-    ├── navigation/     AppNavigation, two routes total: setup/{mode} and session/{...}
-    ├── home/           Mode selection
+    ├── navigation/     AppNavigation, one setup and one session route for every mode
+    ├── home/           Last workout, presets and mode selection
     ├── setup/          One setup screen, state and ViewModel for every mode
     ├── session/        One session screen and ViewModel for every mode
     ├── settings/       Settings + distribution-specific update hook
     ├── onboarding/     Two-step first-run setup before the normal app flow
     ├── licenses/       Third-party licence notices
-    ├── components/     WheelPicker, DurationPicker, PresetsSection, session scaffolding
+    ├── components/     WheelPicker, DurationPicker, PlanStrip, session scaffolding
     └── theme/          Colour ramp, three-typeface system, Material 3 scale
 
 app/src/github/                                     # GitHub-only source
@@ -157,12 +157,12 @@ Above the session layer there is one of everything: one setup screen and state, 
 session screen, one preset type and one preset store. Modes differ only in which
 duration fields they use, so a screen per mode meant copying validation, preset
 handling and session rendering for each one. Adding AMRAP under that arrangement would
-have cost roughly 300 lines of near-identical code; it cost an adapter and a reusable
-preset row.
+have cost roughly 300 lines of near-identical code; it cost an adapter.
 
-`PresetsSection` is shared by every mode. It receives a label and a mode-specific
-summary, then renders compact, full-row load targets with a separate 48dp delete
-action. Names are capped at 50 Unicode code points in the save dialog and again at
+Home lists the presets of every mode, above the modes themselves: a row opens a preset
+and its 48dp button starts it. `RecentWorkoutRepository` keeps the last workout of each
+mode in the same shape as a preset. Home offers the latest one, and a setup screen opens
+with the one of its mode. Preset names are capped at 50 Unicode code points in the save dialog and again at
 the `WorkoutSetupUiState.toPreset` boundary, so UI input and programmatic saves have
 the same storage contract.
 
@@ -170,7 +170,7 @@ The mode travels as a navigation argument rather than as a destination, which is
 there are two routes rather than eight:
 
 ```
-setup/{mode}
+setup/{mode}?preset={preset}
 session/{mode}/{total}/{first}/{second}/{third}
 ```
 
@@ -199,10 +199,11 @@ the last three releases fixed bugs that were exactly that agreement lapsing.
 
 Boundaries live inside a segment rather than between segments. An EMOM is one
 twenty-minute work block with `boundaryEveryMillis` set, not twenty one-minute blocks:
-the athlete does not stop at the beep, and the timeline draws one bar. Splitting it
-would have invented a structure that exists only in the data.
+the athlete does not stop at the beep. `WorkoutPlan.pieces()` cuts it at the beeps for
+drawing alone, because the strips show the rounds.
 
-The preview is the strongest case for the plan. `RunTimeline` renders the plan the
+The preview is the strongest case for the plan. `PlanStrip` on Home and
+`SessionProgress` in the session render the plan the
 session will run rather than a reconstruction of it, so a bar that misrepresents its
 own workout is no longer expressible.
 
@@ -215,8 +216,7 @@ segments the plan cannot already describe. Warmup and cooldown blocks, or custom
 circuits with per-block labels, would be such features. Neither is planned.
 
 The pre-start countdown is the one piece of workout shape the plan does not own.
-`SessionController.runPrepareCountdown()` still runs it, and the timeline still draws
-its amber lead as a segment the plan did not supply. Moving it in would change
+`SessionController.runPrepareCountdown()` still runs it, and the strips leave it out. Moving it in would change
 behaviour rather than preserve it — the prepare beeps deliberately do not duck other
 audio, while every in-workout cue does — so it was left for a release that can carry a
 behaviour change.

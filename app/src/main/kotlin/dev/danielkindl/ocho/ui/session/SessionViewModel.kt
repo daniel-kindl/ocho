@@ -3,6 +3,7 @@ package dev.danielkindl.ocho.ui.session
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.danielkindl.ocho.data.session.SessionController
 import dev.danielkindl.ocho.domain.model.AmrapConfig
 import dev.danielkindl.ocho.domain.model.CustomConfig
@@ -13,7 +14,8 @@ import dev.danielkindl.ocho.domain.model.SessionStatus
 import dev.danielkindl.ocho.domain.model.TabataConfig
 import dev.danielkindl.ocho.domain.model.TimerConfig
 import dev.danielkindl.ocho.domain.model.WorkoutMode
-import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.danielkindl.ocho.domain.model.WorkoutPlan
+import dev.danielkindl.ocho.domain.model.toPlan
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
@@ -47,6 +49,9 @@ class SessionViewModel @Inject constructor(
 
     /** Set count for Custom Timer, unused otherwise. */
     private val thirdValue: Long = checkNotNull(savedStateHandle["third"])
+
+    /** The shape of the whole workout, for the progress strip and the next phase. */
+    val plan: WorkoutPlan = buildRequest().toPlan()
 
     /** Current session state, seeded so the screen has something to draw immediately. */
     val uiState: StateFlow<SessionSnapshot> = sessionController.snapshot
@@ -108,6 +113,9 @@ class SessionViewModel @Inject constructor(
 
     /** Resumes from [pauseSession] without losing interval alignment. */
     fun resumeSession() = sessionController.resume()
+
+    /** Counts one more round of an AMRAP. */
+    fun countRound() = sessionController.countRound()
 
     /** Ends the session early, with no completion feedback. */
     fun stopSession() = sessionController.stop()
