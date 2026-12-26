@@ -24,8 +24,12 @@ fun OnboardingGate(
     onFinishedInSession: () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    val completed by viewModel.isCompleted.collectAsStateWithLifecycle()
+    val storedCompletion by viewModel.isCompleted.collectAsStateWithLifecycle()
     var showNotificationStep by rememberSaveable { mutableStateOf(false) }
+
+    // Draws nothing until the store answers. A guess would flash the introduction at
+    // every returning user.
+    val completed = storedCompletion ?: return
     val setupStep = when {
         completed -> 3
         showNotificationStep -> 2
