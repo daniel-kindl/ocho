@@ -7,6 +7,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- Rotating the phone no longer brings back the notification question after "Not now",
+  also not over a running workout.
+
+---
+
 ## [3.7.1] - Unreleased
 
  ### Security

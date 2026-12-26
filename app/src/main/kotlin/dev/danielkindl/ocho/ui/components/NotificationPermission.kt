@@ -30,6 +30,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,13 +67,14 @@ fun NotificationPermissionGate(
         ActivityResultContracts.RequestPermission()
     ) { /* Granted or not, the app continues normally. */ }
 
-    var showPermissionScreen by remember {
-        mutableStateOf(
-            !skipInitialPrompt && shouldRequestNotificationPermission(context),
-        )
+    val shouldAsk = remember {
+        !skipInitialPrompt && shouldRequestNotificationPermission(context)
     }
+    // Saveable, because a rotation recreates the activity. The question must not come
+    // back over a running workout.
+    var answered by rememberSaveable { mutableStateOf(false) }
 
-    if (!showPermissionScreen) {
+    if (!shouldAsk || answered) {
         content()
         return
     }
@@ -80,9 +82,9 @@ fun NotificationPermissionGate(
     NotificationPermissionScreen(
         onAllow = {
             launcher.launch(POST_NOTIFICATIONS_PERMISSION)
-            showPermissionScreen = false
+            answered = true
         },
-        onNotNow = { showPermissionScreen = false },
+        onNotNow = { answered = true },
     )
 }
 
