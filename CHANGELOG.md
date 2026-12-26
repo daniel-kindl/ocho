@@ -10,10 +10,22 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- The home screen starts your last workout or any preset with one tap. New timers are
+  below them.
+- Each timer opens with the values you used last.
+- A preset can be changed: open it from the home screen, and save it under its name.
 - The workout screen shows the whole workout as a strip, with the time done and the
   time left, and names what comes next.
 - An AMRAP counts your rounds: a large Round button adds one, and the total is on the
   final screen.
+
+### Changed
+- You set up a workout on the timer itself: large numbers on the work and rest colours,
+  with plus and minus buttons. Drag a number up or down to change it faster, or tap it
+  to enter the exact time.
+- Tabata and EMOM are set in rounds instead of total time.
+- Presets are on the home screen, for all timers together. Open one to delete it.
+- New presets get shorter names, such as "Tabata 20/10".
 
 ### Fixed
 - Stop keeps its full size and its label in landscape. The controls now sit beside

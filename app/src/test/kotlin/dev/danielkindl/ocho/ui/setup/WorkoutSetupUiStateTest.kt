@@ -168,14 +168,7 @@ class WorkoutSetupUiStateTest {
 
         assertTrue(state.isValid)
         assertEquals(10_000L, state.totalDurationMillis)
-        assertEquals(
-            WorkoutPattern.Custom(
-                sets = 1,
-                work = DurationValue(0, 10),
-                rest = DurationValue(0, 0),
-            ),
-            state.pattern,
-        )
+        assertEquals(1, state.roundCount)
     }
 
     // Characterization tables, ported verbatim
@@ -249,19 +242,6 @@ class WorkoutSetupUiStateTest {
     }
 
     @Test
-    fun `Tabata pattern label over a table of configurations`() {
-        val state = tabata(totalMinutes = 4, workSeconds = 20, restSeconds = 10)
-        assertEquals(
-            WorkoutPattern.Tabata(
-                rounds = 8,
-                work = DurationValue(0, 20),
-                rest = DurationValue(0, 10),
-            ),
-            state.pattern,
-        )
-    }
-
-    @Test
     fun `toRequest reaches the values SessionRequestCharacterizationTest pins`() {
         // Closes the loop on the Part 0 seam test, which pins the boundary type but
         // constructs it directly. These are the same expected numbers, arrived at
@@ -329,19 +309,83 @@ class WorkoutSetupUiStateTest {
         assertEquals(original.totalDurationMillis, restored.totalDurationMillis)
     }
 
+    // Changing the workout
+
     @Test
-    fun `EMOM pattern label over a table of configurations`() {
-        assertEquals(
-            WorkoutPattern.Emom(rounds = 20, interval = DurationValue(1, 0)),
-            emom(intervalMinutes = 1, intervalSeconds = 0).pattern,
+    fun `steps grow with the duration and land on their multiples`() {
+        // seconds, one step up, one step down
+        val cases = listOf(
+            Triple(45, 50, 40),
+            Triple(43, 45, 40),
+            Triple(115, 120, 110),
+            Triple(120, 135, 115),
+            Triple(300, 330, 285),
+            Triple(330, 360, 300),
+            Triple(5, 10, 5),
+            Triple(3, 5, 3),
         )
-        assertEquals(
-            WorkoutPattern.Emom(rounds = 27, interval = DurationValue(0, 45)),
-            emom(intervalMinutes = 0, intervalSeconds = 45).pattern,
-        )
-        assertEquals(
-            WorkoutPattern.Emom(rounds = 14, interval = DurationValue(1, 30)),
-            emom(intervalMinutes = 1, intervalSeconds = 30).pattern,
-        )
+
+        cases.forEach { (seconds, up, down) ->
+            val state = tabata(workMinutes = seconds / 60, workSeconds = seconds % 60)
+            assertEquals("$seconds up", up, state.stepped(SetupField.WORK, 1).secondsOf(SetupField.WORK))
+            assertEquals("$seconds down", down, state.stepped(SetupField.WORK, -1).secondsOf(SetupField.WORK))
+        }
+    }
+
+    @Test
+    fun `only a Custom Timer steps down to no rest`() {
+        assertEquals(0, custom(restSeconds = 5).stepped(SetupField.REST, -1).secondsOf(SetupField.REST))
+        assertEquals(5, tabata(restSeconds = 5).stepped(SetupField.REST, -1).secondsOf(SetupField.REST))
+        assertEquals(1, tabata().withSeconds(SetupField.REST, 0).secondsOf(SetupField.REST))
+    }
+
+    @Test
+    fun `a duration stops at the longest the exact entry can show`() {
+        val state = amrap(totalMinutes = 99, totalSeconds = 30).stepped(SetupField.WORK, 3)
+        assertEquals(5_999, state.secondsOf(SetupField.WORK))
+    }
+
+    @Test
+    fun `a new duration keeps the rounds and changes the total`() {
+        val tabata = tabata(totalMinutes = 4, workSeconds = 20, restSeconds = 10)
+            .withSeconds(SetupField.WORK, 40)
+        assertEquals(8, tabata.roundCount)
+        assertEquals(400_000L, tabata.totalDurationMillis)
+
+        val emom = emom(totalMinutes = 20).withSeconds(SetupField.WORK, 90)
+        assertEquals(20, emom.roundCount)
+        assertEquals(1_800_000L, emom.totalDurationMillis)
+    }
+
+    @Test
+    fun `rounds set the total of every mode that has them`() {
+        assertEquals(300_000L, tabata(workSeconds = 20, restSeconds = 10).withRounds(10).totalDurationMillis)
+        assertEquals(600_000L, emom().withRounds(10).totalDurationMillis)
+        assertEquals(10, custom().withRounds(10).roundCount)
+        assertEquals(1, emom().withRounds(0).roundCount)
+        assertEquals(99, emom().withRounds(100).roundCount)
+        assertEquals(amrap(), amrap().withRounds(3))
+    }
+
+    @Test
+    fun `one more round never takes rounds from a longer stored workout`() {
+        // 60 minutes every 30 seconds, from when the total was what one set.
+        val stored = emom(totalMinutes = 60, intervalMinutes = 0, intervalSeconds = 30)
+        assertEquals(120, stored.withRounds(121).roundCount)
+        assertEquals(119, stored.withRounds(119).roundCount)
+    }
+
+    @Test
+    fun `a stored partial last round stays until something changes`() {
+        val stored = emom(totalMinutes = 1, totalSeconds = 5, intervalMinutes = 0, intervalSeconds = 20)
+        assertEquals(65_000L, stored.runningMillis)
+        assertEquals(4, stored.roundCount)
+        assertEquals(100_000L, stored.withRounds(5).totalDurationMillis)
+    }
+
+    @Test
+    fun `the total of a Tabata counts its last phase whole`() {
+        val state = tabata(totalMinutes = 1, totalSeconds = 30, workSeconds = 40, restSeconds = 20)
+        assertEquals(100_000L, state.runningMillis)
     }
 }

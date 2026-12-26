@@ -52,6 +52,7 @@ fun WheelPicker(
     modifier: Modifier = Modifier,
     itemHeight: Dp = 44.dp,
     pickerWidth: Dp = 80.dp,
+    containerColor: Color = MaterialTheme.colorScheme.background,
     formatter: (Int) -> String = { "%02d".format(it) },
     contentDescription: String = stringResource(R.string.duration_picker_value),
 ) {
@@ -63,7 +64,7 @@ fun WheelPicker(
 
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
     val snapBehavior = rememberSnapFlingBehavior(lazyListState = listState)
-    val fadeColor = MaterialTheme.colorScheme.background
+    val fadeColor = containerColor
     val centerIndex by remember {
         derivedStateOf { listState.firstVisibleItemIndex + 1 }
     }

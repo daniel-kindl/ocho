@@ -13,7 +13,7 @@ package dev.danielkindl.ocho.domain.model
  * `List` in its JVM signature, so Hilt resolves the binding key to the wrong type and
  * fails to provide it.
  *
- * @property presets the built-in configurations, in the order their chips appear.
+ * @property presets the built-in configurations, in the order they appear on Home.
  */
 data class BuiltInPresets(val presets: List<WorkoutPreset>)
 

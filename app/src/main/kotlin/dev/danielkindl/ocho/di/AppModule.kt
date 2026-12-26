@@ -8,6 +8,7 @@ import dev.danielkindl.ocho.core.Clock
 import dev.danielkindl.ocho.core.SystemClock
 import dev.danielkindl.ocho.data.audio.AudioPlayer
 import dev.danielkindl.ocho.data.audio.ToneAudioPlayer
+import dev.danielkindl.ocho.data.repository.RecentWorkoutRepositoryImpl
 import dev.danielkindl.ocho.data.repository.SettingsRepositoryImpl
 import dev.danielkindl.ocho.data.repository.OnboardingRepositoryImpl
 import dev.danielkindl.ocho.data.repository.WorkoutPresetRepositoryImpl
@@ -21,6 +22,7 @@ import dev.danielkindl.ocho.domain.engine.DefaultWorkoutEngineFactory
 import dev.danielkindl.ocho.domain.engine.WorkoutEngineFactory
 import dev.danielkindl.ocho.domain.model.BuiltInPresets
 import dev.danielkindl.ocho.domain.model.DEVICE_CHECK_PRESETS
+import dev.danielkindl.ocho.domain.repository.RecentWorkoutRepository
 import dev.danielkindl.ocho.domain.repository.SettingsRepository
 import dev.danielkindl.ocho.domain.repository.OnboardingRepository
 import dev.danielkindl.ocho.domain.repository.WorkoutPresetRepository
@@ -61,6 +63,13 @@ abstract class AppModule {
     abstract fun bindWorkoutPresetRepository(
         impl: WorkoutPresetRepositoryImpl,
     ): WorkoutPresetRepository
+
+    /** Binds the DataStore-backed memory of the last workouts. */
+    @Binds
+    @Singleton
+    abstract fun bindRecentWorkoutRepository(
+        impl: RecentWorkoutRepositoryImpl,
+    ): RecentWorkoutRepository
 
     /** Binds the `ToneGenerator` player. Singleton because it owns a native audio handle. */
     @Binds

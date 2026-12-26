@@ -10,7 +10,7 @@ import org.junit.Test
  *
  * These are a convenience, so it would be easy to leave them unchecked. They are also
  * the first thing a device check touches, and every failure mode here is silent:
- * duplicate ids crash the chip row rather than the build, an unmarked preset offers a
+ * duplicate ids open the wrong preset, an unmarked preset offers a
  * delete control that cannot work, and a preset that fails validation leaves START
  * greyed out with no explanation.
  */
@@ -27,7 +27,7 @@ class DeviceCheckPresetsTest {
 
     @Test
     fun `ids are unique`() {
-        // The chip row keys on the id. Duplicates throw during composition.
+        // Setup finds the preset by its id, so a duplicate would open the first one.
         val ids = DEVICE_CHECK_PRESETS.map { it.id }
         assertEquals(ids.size, ids.distinct().size)
     }
@@ -42,7 +42,7 @@ class DeviceCheckPresetsTest {
 
     @Test
     fun `every preset starts a workout without further input`() {
-        // The point of them: tap the chip, tap Start. A preset that failed validation
+        // The point of them: tap its button on Home. A preset that failed validation
         // would leave START disabled and the tester wondering why.
         DEVICE_CHECK_PRESETS.forEach { preset ->
             val state = WorkoutSetupUiState(mode = preset.mode).withPreset(preset)

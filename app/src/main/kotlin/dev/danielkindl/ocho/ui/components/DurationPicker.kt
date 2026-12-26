@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.danielkindl.ocho.R
@@ -17,6 +18,8 @@ import dev.danielkindl.ocho.R
 /**
  * MM:SS duration picker using a drum-roll scroll wheel.
  * Minutes: 0–99, Seconds: 0–59. Both wrap around.
+ *
+ * @param containerColor the surface behind it, which the wheels fade into.
  */
 @Composable
 fun DurationPicker(
@@ -26,7 +29,7 @@ fun DurationPicker(
     onMinutesChange: (Int) -> Unit,
     onSecondsChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    compact: Boolean = false,
+    containerColor: Color = MaterialTheme.colorScheme.background,
 ) {
     Column(
         modifier = modifier,
@@ -34,50 +37,48 @@ fun DurationPicker(
     ) {
         Text(
             text = label,
-            style = if (compact) MaterialTheme.typography.titleSmall
-            else MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
+        Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 WheelPicker(
                     count = 100,
                     selected = minutes,
                     onSelect = onMinutesChange,
-                    itemHeight = if (compact) 32.dp else 44.dp,
-                    pickerWidth = if (compact) 54.dp else 80.dp,
+                    itemHeight = 44.dp,
+                    pickerWidth = 80.dp,
+                    containerColor = containerColor,
                     contentDescription = stringResource(R.string.duration_picker_minutes, label),
                 )
-                Spacer(Modifier.height(if (compact) 2.dp else 4.dp))
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text = stringResource(R.string.duration_minutes_short),
-                    style = if (compact) MaterialTheme.typography.labelMedium
-                    else MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Text(
                 text = ":",
-                style = if (compact) MaterialTheme.typography.titleMedium
-                else MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(horizontal = if (compact) 4.dp else 8.dp),
+                modifier = Modifier.padding(horizontal = 8.dp),
             )
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 WheelPicker(
                     count = 60,
                     selected = seconds,
                     onSelect = onSecondsChange,
-                    itemHeight = if (compact) 32.dp else 44.dp,
-                    pickerWidth = if (compact) 54.dp else 80.dp,
+                    itemHeight = 44.dp,
+                    pickerWidth = 80.dp,
+                    containerColor = containerColor,
                     contentDescription = stringResource(R.string.duration_picker_seconds, label),
                 )
-                Spacer(Modifier.height(if (compact) 2.dp else 4.dp))
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text = stringResource(R.string.duration_seconds_short),
-                    style = if (compact) MaterialTheme.typography.labelMedium
-                    else MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

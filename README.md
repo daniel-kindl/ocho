@@ -55,18 +55,18 @@ During a workout, the current phase uses the complete screen. Work and rest use 
 
 | Feature | Detail |
 |---------|--------|
-| EMOM timer | Set the total duration and interval duration. |
-| Tabata timer | Set the total duration, work duration, and rest duration. The app changes phases automatically. |
-| AMRAP timer | Set the total duration. The timer runs as one continuous block. |
+| EMOM timer | Set the interval duration and the number of rounds. |
+| Tabata timer | Set the work duration, rest duration, and number of rounds. The app changes phases automatically. |
+| AMRAP timer | Set the total duration. The timer runs as one continuous block. Count your rounds with one button. |
 | Custom Timer | Set the number of work sets, work duration, and rest duration. There is no rest phase after the final work set. |
 | Phase colours | Each phase uses a full-screen colour. The colours also use different lightness values. |
-| Run timeline | Preview the relative duration and order of workout phases before the workout starts. |
+| Quick start | Start the last workout or a preset from the home screen with one tap. |
 | Sound feedback | Use a different sound for each event. Sounds use the Android alarm audio stream. |
 | Vibration feedback | Use different vibration patterns for interval changes and workout completion. |
 | Pause and resume | Pause a workout and continue from the same timer state. |
 | Pre-start countdown | Use a three-second countdown before the first interval. |
-| Presets | Save, load, name, and delete configurations for each timer mode. |
-| Progress and summary | Show workout progress and a completion summary. |
+| Presets | Save, name, change, and delete configurations for each timer mode. |
+| Progress and summary | Show every interval, the time done, the time left, and what comes next. Show a completion summary. |
 | Exit confirmation | Ask for confirmation before Stop or the Back gesture ends an active workout. |
 | Updates | The GitHub version can check GitHub Releases for updates. The Google Play version uses Google Play updates. |
 | Workout display | Use a large, high-contrast display and keep the screen on during a workout. |
@@ -106,19 +106,19 @@ Use the dev version only for testing. It can contain incomplete or unstable chan
 
 ### EMOM
 
-Set the total duration and interval duration. Select Start. Ocho gives a sound and vibration cue at each interval boundary.
+Set the interval duration and the number of rounds. Select Start. Ocho gives a sound and vibration cue at each interval boundary.
 
 Select Pause to stop the timer temporarily. Select Stop to end the workout. Ocho asks for confirmation before it ends an active workout.
 
 ### Tabata
 
-Set the total duration, work duration, and rest duration. Ocho changes between work and rest automatically. Different sounds and screen colours identify the two phases.
+Set the work duration, rest duration, and number of rounds. Ocho changes between work and rest automatically. Different sounds and screen colours identify the two phases.
 
 ### AMRAP
 
 Set the total duration. Select Start. The timer runs as one continuous block and does not give interval cues. A three-second countdown occurs before the timer ends.
 
-Count completed rounds separately.
+Select Round after each completed round to count it. The total is on the final screen.
 
 ### Custom Timer
 
@@ -126,11 +126,11 @@ Set the number of work sets, work duration, and rest duration. Ocho runs a rest 
 
 ### Presets
 
-Select Save in the Presets section to store the current timer configuration. Ocho provides a default preset name from the configuration. You can edit this name.
+Select the bookmark at the top of a timer to store the current timer configuration. Ocho provides a default preset name from the configuration. You can edit this name.
 
 A preset name can contain a maximum of 50 Unicode characters. The save dialog shows the current character count.
 
-Select a preset row to load the preset. Select the delete control to remove the preset.
+Presets are on the home screen. Select the play button to start a preset. Select its row to open it. In an open preset, save under the same name to change it, or select the bin to delete it.
 
 ### Settings
 

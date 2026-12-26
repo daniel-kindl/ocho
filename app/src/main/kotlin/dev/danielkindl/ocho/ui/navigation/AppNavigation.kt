@@ -25,9 +25,10 @@ private const val ROUTE_LICENSES = "licenses"
  * One setup destination for every mode, rather than one per mode.
  *
  * Three modes across separate setup and session routes would have meant six
- * destinations to keep in step. The mode travels as an argument instead.
+ * destinations to keep in step. The mode travels as an argument instead, with the id of
+ * a preset if one was opened.
  */
-private const val ROUTE_SETUP = "setup/{mode}"
+private const val ROUTE_SETUP = "setup/{mode}?preset={preset}"
 
 /**
  * One session destination for every mode.
@@ -40,7 +41,8 @@ private const val ROUTE_SETUP = "setup/{mode}"
 internal const val ROUTE_SESSION = "session/{mode}/{total}/{first}/{second}/{third}"
 
 /** Builds a concrete setup route. */
-internal fun setupRoute(mode: WorkoutMode): String = "setup/${mode.name}"
+internal fun setupRoute(mode: WorkoutMode, presetId: String? = null): String =
+    "setup/${mode.name}" + presetId?.let { "?preset=$it" }.orEmpty()
 
 /** Builds a concrete session route from a request, flattening it to arguments. */
 internal fun sessionRoute(request: SessionRequest): String = when (request) {
@@ -78,6 +80,10 @@ private fun sessionRoute(
     second: Long = 0L,
     third: Long = 0L,
 ): String = "session/${mode.name}/$total/$first/$second/$third"
+
+/** Opens the session screen. Once, also when Start is tapped twice. */
+private fun NavController.openSession(request: SessionRequest) =
+    navigate(sessionRoute(request)) { launchSingleTop = true }
 
 /**
  * Opens straight into a workout that is already running, which is what happens when
@@ -119,16 +125,24 @@ fun AppNavigation(activeSessionViewModel: ActiveSessionViewModel = hiltViewModel
         composable(ROUTE_HOME) {
             HomeScreen(
                 onOpenMode = { mode -> navController.navigate(setupRoute(mode)) },
+                onOpenPreset = { preset -> navController.navigate(setupRoute(preset.mode, preset.id)) },
+                onStartSession = navController::openSession,
                 onOpenSettings = { navController.navigate(ROUTE_SETTINGS) },
             )
         }
 
         composable(
             route = ROUTE_SETUP,
-            arguments = listOf(navArgument("mode") { type = NavType.StringType }),
+            arguments = listOf(
+                navArgument("mode") { type = NavType.StringType },
+                navArgument("preset") {
+                    type = NavType.StringType
+                    nullable = true
+                },
+            ),
         ) {
             WorkoutSetupScreen(
-                onStartSession = { request -> navController.navigate(sessionRoute(request)) },
+                onStartSession = navController::openSession,
                 onNavigateUp = { navController.navigateUp() },
             )
         }

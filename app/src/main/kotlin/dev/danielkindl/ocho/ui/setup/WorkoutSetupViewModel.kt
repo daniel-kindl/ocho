@@ -3,15 +3,15 @@ package dev.danielkindl.ocho.ui.setup
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.danielkindl.ocho.domain.model.WorkoutMode
 import dev.danielkindl.ocho.domain.model.WorkoutPreset
+import dev.danielkindl.ocho.domain.repository.RecentWorkoutRepository
 import dev.danielkindl.ocho.domain.repository.WorkoutPresetRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -23,10 +23,13 @@ import javax.inject.Inject
  * One view model for all modes, replacing the near-identical EMOM and Tabata pair.
  * The mode arrives as a navigation argument and never changes for the lifetime of
  * the screen, so it is read once rather than held as mutable state.
+ *
+ * Opens with the preset named in the route, or else with the last workout of the mode.
  */
 @HiltViewModel
 class WorkoutSetupViewModel @Inject constructor(
     private val presetRepository: WorkoutPresetRepository,
+    private val recentRepository: RecentWorkoutRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -35,72 +38,69 @@ class WorkoutSetupViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(WorkoutSetupUiState.initial(mode))
 
-    /** Current picker values. */
+    /** The workout as it is set now. */
     val uiState: StateFlow<WorkoutSetupUiState> = _uiState.asStateFlow()
 
-    /** Saved presets for this mode only, refreshed automatically after a save or delete. */
-    val presets: StateFlow<List<WorkoutPreset>> = presetRepository.getPresets(mode)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIBE_TIMEOUT_MS), emptyList())
+    private val _openedPreset = MutableStateFlow<WorkoutPreset?>(null)
 
-    /** Sets total minutes, clamped to the picker's range. */
-    fun setTotalMinutes(value: Int) =
-        _uiState.update { it.copy(totalMinutes = value.coerceIn(0, MAX_MINUTES)) }
+    /** The preset this screen was opened with or has saved, or null for a new timer. */
+    val openedPreset: StateFlow<WorkoutPreset?> = _openedPreset.asStateFlow()
 
-    /** Sets total seconds, clamped to the picker's range. */
-    fun setTotalSeconds(value: Int) =
-        _uiState.update { it.copy(totalSeconds = value.coerceIn(0, MAX_SECONDS)) }
+    /** Where the first values came from. Its name holds for as long as they do. */
+    private var source: WorkoutPreset? = null
 
-    /** Sets Custom Timer work sets, clamped to the picker's range. */
-    fun setCount(value: Int) =
-        _uiState.update { it.copy(setCount = value.coerceIn(MIN_SETS, MAX_SETS)) }
+    init {
+        val presetId: String? = savedStateHandle["preset"]
+        viewModelScope.launch {
+            val preset = presetId?.let { id -> presetRepository.getPresets().first().find { it.id == id } }
+            _openedPreset.value = preset
+            source = preset ?: recentRepository.getRecent().first().find { it.mode == mode }
+            source?.let { workout -> _uiState.value = workout.toSetupState() }
+        }
+    }
 
-    /** Sets EMOM interval minutes, clamped to the picker's range. */
-    fun setIntervalMinutes(value: Int) =
-        _uiState.update { it.copy(intervalMinutes = value.coerceIn(0, MAX_MINUTES)) }
+    /** Moves [field] by [steps] of its size, up or down. */
+    fun step(field: SetupField, steps: Int) = _uiState.update { it.stepped(field, steps) }
 
-    /** Sets EMOM interval seconds, clamped to the picker's range. */
-    fun setIntervalSeconds(value: Int) =
-        _uiState.update { it.copy(intervalSeconds = value.coerceIn(0, MAX_SECONDS)) }
+    /** Sets [field] to exactly [seconds]. */
+    fun setSeconds(field: SetupField, seconds: Int) = _uiState.update { it.withSeconds(field, seconds) }
 
-    /** Sets Tabata work minutes, clamped to the picker's range. */
-    fun setWorkMinutes(value: Int) =
-        _uiState.update { it.copy(workMinutes = value.coerceIn(0, MAX_MINUTES)) }
+    /** Adds [change] rounds, or takes them away. */
+    fun changeRounds(change: Int) = _uiState.update { it.withRounds(it.roundCount + change) }
 
-    /** Sets Tabata work seconds, clamped to the picker's range. */
-    fun setWorkSeconds(value: Int) =
-        _uiState.update { it.copy(workSeconds = value.coerceIn(0, MAX_SECONDS)) }
+    /** Remembers the workout that starts now, for Home and for the next visit here. */
+    fun rememberStart() {
+        val state = _uiState.value
+        val name = source?.takeIf { it.toSetupState() == state }?.name.orEmpty()
+        viewModelScope.launch {
+            recentRepository.remember(state.toPreset(id = mode.name, name = name, fallbackName = ""))
+        }
+    }
 
-    /** Sets Tabata rest minutes, clamped to the picker's range. */
-    fun setRestMinutes(value: Int) =
-        _uiState.update { it.copy(restMinutes = value.coerceIn(0, MAX_MINUTES)) }
-
-    /** Sets Tabata rest seconds, clamped to the picker's range. */
-    fun setRestSeconds(value: Int) =
-        _uiState.update { it.copy(restSeconds = value.coerceIn(0, MAX_SECONDS)) }
-
-    /** Replaces the current picker values with [preset]'s. */
-    fun loadPreset(preset: WorkoutPreset) = _uiState.update { it.withPreset(preset) }
-
-    /** Saves the current values under [name], falling back to the generated name if blank. */
+    /**
+     * Saves the workout under [name], falling back to the generated name if blank.
+     *
+     * Under its old name, the preset that is open is changed. Any other name makes a new
+     * one, and so does every save of a preset that came with the build.
+     */
     fun savePreset(name: String, fallbackName: String) {
-        val preset = _uiState.value.toPreset(
+        val new = _uiState.value.toPreset(
             id = UUID.randomUUID().toString(),
             name = name,
             fallbackName = fallbackName,
         )
+        val opened = _openedPreset.value?.takeIf { !it.builtIn && it.name == new.name }
+        val preset = if (opened == null) new else new.copy(id = opened.id)
+        _openedPreset.value = preset
+        source = preset
         viewModelScope.launch { presetRepository.savePreset(preset) }
     }
 
-    /** Deletes the preset with [id]; [presets] updates on its own. */
-    fun deletePreset(id: String) {
-        viewModelScope.launch { presetRepository.deletePreset(id) }
-    }
-
-    private companion object {
-        const val MAX_MINUTES = 99
-        const val MAX_SECONDS = 59
-        const val MIN_SETS = 1
-        const val MAX_SETS = 99
-        const val SUBSCRIBE_TIMEOUT_MS = 5_000L
+    /** Deletes the preset that is open. The workout stays as it is set. */
+    fun deletePreset() {
+        val preset = _openedPreset.value ?: return
+        _openedPreset.value = null
+        source = null
+        viewModelScope.launch { presetRepository.deletePreset(preset.id) }
     }
 }

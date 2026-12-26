@@ -53,6 +53,6 @@ class NotificationQuestionTest {
         composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
 
     private companion object {
-        const val HOME = "Choose a timer"
+        const val HOME = "New timer"
     }
 }
