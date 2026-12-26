@@ -36,20 +36,30 @@ class UpdateRepositoryImplTest {
     }
     @Test fun `defaults releaseNotes to empty string when body is missing`() =
         assertEquals("", repository.parseResponse(releaseJson(body = null)).releaseNotes)
-    @Test fun `throws when the release tag is malformed semver`() = assertThrows(IllegalStateException::class.java) {
-        repository.parseResponse(releaseJson(tagName = "not-a-version"))
+    @Test fun `throws when the release tag is malformed semver`() {
+        assertThrows(IllegalStateException::class.java) {
+            repository.parseResponse(releaseJson(tagName = "not-a-version"))
+        }
     }
-    @Test fun `throws when no apk asset is present`() = assertThrows(IllegalStateException::class.java) {
-        repository.parseResponse(releaseJson(assets = "[{\"name\":\"README.md\",\"browser_download_url\":\"https://example.com/readme\"}]"))
+    @Test fun `throws when no apk asset is present`() {
+        assertThrows(IllegalStateException::class.java) {
+            repository.parseResponse(releaseJson(assets = "[{\"name\":\"README.md\",\"browser_download_url\":\"https://example.com/readme\"}]"))
+        }
     }
-    @Test fun `rejects an apk with an unexpected asset name`() = assertThrows(IllegalStateException::class.java) {
-        repository.parseResponse(releaseJson(assetName = "ocho.apk"))
+    @Test fun `rejects an apk with an unexpected asset name`() {
+        assertThrows(IllegalStateException::class.java) {
+            repository.parseResponse(releaseJson(assetName = "ocho.apk"))
+        }
     }
-    @Test fun `rejects an apk hosted outside the official release path`() = assertThrows(IllegalStateException::class.java) {
-        repository.parseResponse(releaseJson(assetUrl = "https://example.com/app-github-release.apk"))
+    @Test fun `rejects an apk hosted outside the official release path`() {
+        assertThrows(IllegalStateException::class.java) {
+            repository.parseResponse(releaseJson(assetUrl = "https://example.com/app-github-release.apk"))
+        }
     }
-    @Test fun `throws when tag_name is missing`() = assertThrows(org.json.JSONException::class.java) {
-        repository.parseResponse("{\"assets\":[]}")
+    @Test fun `throws when tag_name is missing`() {
+        assertThrows(org.json.JSONException::class.java) {
+            repository.parseResponse("{\"assets\":[]}")
+        }
     }
     @Test fun `dev channel picks the highest versioned prerelease`() {
         val releases = "[${releaseJson(tagName = "v3.0.0", preRelease = false)},${releaseJson(tagName = "v3.1.0-dev.7", preRelease = true)},${releaseJson(tagName = "v3.1.0-dev.12", preRelease = true)}]"
@@ -59,14 +69,18 @@ class UpdateRepositoryImplTest {
         val releases = "[${releaseJson(tagName = "v9.9.9", preRelease = false)},${releaseJson(tagName = "v3.1.0-dev.1", preRelease = true)}]"
         assertEquals("v3.1.0-dev.1", repositoryFor(UpdateChannel.Dev).parseResponse(releases).tagName)
     }
-    @Test fun `dev channel throws when the list holds no prereleases`() = assertThrows(IllegalStateException::class.java) {
-        repositoryFor(UpdateChannel.Dev).parseResponse("[${releaseJson(tagName = "v3.0.0", preRelease = false)}]")
+    @Test fun `dev channel throws when the list holds no prereleases`() {
+        assertThrows(IllegalStateException::class.java) {
+            repositoryFor(UpdateChannel.Dev).parseResponse("[${releaseJson(tagName = "v3.0.0", preRelease = false)}]")
+        }
     }
     @Test fun `dev channel skips prereleases whose tag is not valid semver`() {
         val releases = "[${releaseJson(tagName = "nightly", preRelease = true)},${releaseJson(tagName = "v3.1.0-dev.4", preRelease = true)}]"
         assertEquals("v3.1.0-dev.4", repositoryFor(UpdateChannel.Dev).parseResponse(releases).tagName)
     }
-    @Test fun `a release with no prerelease flag is treated as stable`() = assertThrows(IllegalStateException::class.java) {
-        repositoryFor(UpdateChannel.Dev).parseResponse("[${releaseJson(tagName = "v3.0.0", preRelease = null)}]")
+    @Test fun `a release with no prerelease flag is treated as stable`() {
+        assertThrows(IllegalStateException::class.java) {
+            repositoryFor(UpdateChannel.Dev).parseResponse("[${releaseJson(tagName = "v3.0.0", preRelease = null)}]")
+        }
     }
 }

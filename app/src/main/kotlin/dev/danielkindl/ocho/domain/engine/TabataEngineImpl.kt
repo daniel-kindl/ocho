@@ -48,7 +48,7 @@ class TabataEngineImpl(
         resetPauseState()
         val segments = plan.segments
         job = scope.launch {
-            val startTime = clock.currentTimeMillis()
+            val startTime = clock.elapsedRealtimeMillis()
             // Which planned phase is running. The plan is never empty, so this always
             // indexes something, and running off its end is what completion means.
             var index = 0
@@ -68,7 +68,7 @@ class TabataEngineImpl(
                 }
 
                 if (isActive) {
-                    val now = clock.currentTimeMillis()
+                    val now = clock.elapsedRealtimeMillis()
                     val elapsed = now - startTime - totalPausedMs
                     val segment = segments[index]
                     val phaseDuration = segment.durationMillis
@@ -117,7 +117,7 @@ class TabataEngineImpl(
                         val absolutePhaseEnd = startTime + totalPausedMs + phaseEnd
                         val nextUiTick = now + TICK_MS
                         val sleepUntil = minOf(absolutePhaseEnd, nextUiTick)
-                        val sleepMs = (sleepUntil - clock.currentTimeMillis()).coerceAtLeast(0L)
+                        val sleepMs = (sleepUntil - clock.elapsedRealtimeMillis()).coerceAtLeast(0L)
                         if (sleepMs > 0) delay(sleepMs)
                     }
                 }
