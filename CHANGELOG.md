@@ -7,6 +7,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+
+- A workout paused at the wrong moment no longer shows as running while its clock stands still.
+
 ## [3.7.1] - Unreleased
 
  ### Security

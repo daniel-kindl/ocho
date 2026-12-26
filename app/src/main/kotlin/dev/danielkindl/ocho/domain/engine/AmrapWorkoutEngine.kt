@@ -73,9 +73,10 @@ class AmrapWorkoutEngine(
 
     private suspend fun handle(event: TimerEvent) {
         when (event) {
+            // Leaves the status alone: a tick already in flight can land after pause() or
+            // stop(), and must not report the session as running again.
             is TimerEvent.Tick -> _snapshots.update {
                 it.copy(
-                    status = SessionStatus.Running,
                     remainingInPhaseMillis = event.remainingInInterval,
                     elapsedMillis = event.elapsedMillis,
                 )
