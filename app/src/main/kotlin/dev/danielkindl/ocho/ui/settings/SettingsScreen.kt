@@ -1,5 +1,6 @@
 package dev.danielkindl.ocho.ui.settings
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -116,11 +117,7 @@ fun SettingsScreen(
             onOpenPrivacyPolicy = {
                 context.startActivity(Intent(Intent.ACTION_VIEW, PRIVACY_POLICY_URI.toUri()))
             },
-            onOpenStoreListing = if (BuildConfig.SELF_UPDATER_ENABLED) {
-                null
-            } else {
-                { context.startActivity(Intent(Intent.ACTION_VIEW, STORE_LISTING_URI.toUri())) }
-            },
+            onOpenStoreListing = STORE_LISTING_URI?.let { uri -> { openStoreListing(context, uri) } },
             onSoundEnabled = viewModel::setSoundEnabled,
             onVibrationEnabled = viewModel::setVibrationEnabled,
             onCountdownBeepsEnabled = viewModel::setCountdownBeepsEnabled,
@@ -141,7 +138,7 @@ class SettingsContentActions(
     val onOpenNotifications: () -> Unit,
     /** Opens the published privacy policy. */
     val onOpenPrivacyPolicy: () -> Unit,
-    /** Opens the store listing for a rating, or null in a version that no store installed. */
+    /** Opens the store listing for a rating, or null in a flavor without one. */
     val onOpenStoreListing: (() -> Unit)?,
     /** Persists a new sound preference. */
     val onSoundEnabled: (Boolean) -> Unit,
@@ -488,11 +485,18 @@ private fun openNotificationSettings(context: Context) {
 }
 
 private const val PRIVACY_POLICY_URI = "https://daniel-kindl.github.io/ocho/privacy-policy.html"
-private const val STORE_LISTING_URI = "https://play.google.com/store/apps/details?id=dev.danielkindl.ocho"
 private const val FEEDBACK_EMAIL = "support@danielkindl.dev"
 private const val FEEDBACK_ISSUES_URI = "https://github.com/daniel-kindl/ocho/issues"
 
 private val MAX_CONTENT_WIDTH = 640.dp
+
+internal fun openStoreListing(context: Context, uri: String) {
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, uri.toUri()))
+    } catch (_: ActivityNotFoundException) {
+        // A restricted profile can have neither Google Play nor a browser. A rating is not worth a crash.
+    }
+}
 
 private fun openFeedback(context: Context, versionName: String) {
     val emailIntent = Intent(

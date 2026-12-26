@@ -1,5 +1,8 @@
 package dev.danielkindl.ocho.ui.settings
 
+import android.content.ActivityNotFoundException
+import android.content.ContextWrapper
+import android.content.Intent
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsToggleable
 import androidx.compose.ui.test.hasClickAction
@@ -11,6 +14,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasStateDescription
+import androidx.test.platform.app.InstrumentationRegistry
 import dev.danielkindl.ocho.BuildConfig
 import dev.danielkindl.ocho.domain.model.UserSettings
 import dev.danielkindl.ocho.ui.components.WheelPicker
@@ -112,6 +116,21 @@ class SettingsAccessibilityTest {
 
         composeRule.onNodeWithText("Feedback").assertExists()
         composeRule.onNodeWithText("Rate Ocho").assertDoesNotExist()
+    }
+
+    @Test
+    fun rateLinkWithoutAnAppForItDoesNotCrash() {
+        var attempts = 0
+        val context = object : ContextWrapper(InstrumentationRegistry.getInstrumentation().targetContext) {
+            override fun startActivity(intent: Intent) {
+                attempts++
+                throw ActivityNotFoundException()
+            }
+        }
+
+        openStoreListing(context, "https://example.invalid")
+
+        assertEquals(1, attempts)
     }
 
     @Test

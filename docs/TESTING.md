@@ -90,7 +90,8 @@ and that the wake lock remains held while the session is active or paused, then 
 released after Stop or natural completion.
 
 Review Settings accessibility semantics in both flavors: the GitHub build exposes
-the Updates group and the Play build does not. Check TalkBack labels, 48dp touch
+the Updates group and the Play build does not. The Play build exposes the Rate Ocho row
+and the GitHub build does not. Check TalkBack labels, 48dp touch
 targets, focus order, long text, 1.3× font scale, landscape, and the short portrait
 viewport. Review the Play manifest/AAB and GitHub APK checks from
 [docs/PUBLISHING.md](PUBLISHING.md), then repeat the same checks with the final

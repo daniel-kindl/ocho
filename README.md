@@ -124,7 +124,7 @@ Presets are on the home screen. Select the play button to start a preset. Select
 
 Use Settings to enable or disable sound and vibration. Settings also contains feedback, licence, and privacy-policy links.
 
-The Updates section is available only in the GitHub version.
+The Updates section is available only in the GitHub version. The Rate Ocho link is available only in the Google Play version.
 
 ---
 
