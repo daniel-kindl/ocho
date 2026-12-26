@@ -41,6 +41,7 @@ import androidx.core.view.WindowCompat
 import dev.danielkindl.ocho.domain.model.Phase
 import dev.danielkindl.ocho.ui.theme.PhaseTheme
 import dev.danielkindl.ocho.ui.theme.phaseTheme
+import dev.danielkindl.ocho.ui.theme.readableOn
 import kotlin.math.min
 
 /** Duration of the phase colour crossfade. */
@@ -55,8 +56,11 @@ private val MIN_CLOCK_SIZE = 48.dp
 /** The narrowest text the clock is sized for, so that `9:59` is as large as `10:00`. */
 private const val CLOCK_TEMPLATE = "00:00"
 
-/** Below this height the readout and the controls go side by side. */
-private val SIDE_BY_SIDE_BELOW = 480.dp
+/** Below this height the session is short of vertical space. */
+private val SHORT_WINDOW = 480.dp
+
+/** A short window needs this width for the readout and the controls side by side. */
+private val SIDE_BY_SIDE_WIDTH = 560.dp
 
 /**
  * True when the user has turned system animations off.
@@ -101,15 +105,6 @@ fun PhaseScaffold(
         },
         label = "phase-plate",
     )
-    val onPlate by animateColorAsState(
-        targetValue = target.onPlate,
-        animationSpec = if (reducedMotion) {
-            tween(durationMillis = 0)
-        } else {
-            tween(durationMillis = PHASE_CROSSFADE_MILLIS, easing = PhaseEasing)
-        },
-        label = "phase-on-plate",
-    )
 
     KeepSystemBarIcons()
 
@@ -136,7 +131,7 @@ fun PhaseScaffold(
             .background(plate),
         contentAlignment = Alignment.Center,
     ) {
-        content(PhaseTheme(plate = plate, onPlate = onPlate))
+        content(PhaseTheme(plate = plate, onPlate = readableOn(plate)))
     }
 }
 
@@ -232,9 +227,9 @@ fun ColumnScope.PhaseClock(text: String, onPlate: Color) {
  * The arrangement every session state shares: the phase label, the readout and the
  * controls.
  *
- * Stacked in a tall window. In a short one, such as a phone in landscape, the controls
- * move beside the readout. Stacked there, they would be squeezed below their touch
- * targets.
+ * Stacked in a tall window. In a short and wide one, such as a phone in landscape, the
+ * controls move beside the readout. Stacked there, they would be squeezed below their
+ * touch targets.
  *
  * @param label names the phase.
  * @param readout the clock and the lines below it, centred in the space that is left.
@@ -252,7 +247,8 @@ fun SessionLayout(
             .fillMaxSize()
             .safeDrawingPadding(),
     ) {
-        if (maxHeight < SIDE_BY_SIDE_BELOW) {
+        val short = maxHeight < SHORT_WINDOW
+        if (short && maxWidth >= SIDE_BY_SIDE_WIDTH) {
             Row(
                 modifier = Modifier
                     .fillMaxSize()
@@ -267,7 +263,7 @@ fun SessionLayout(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 24.dp, vertical = 32.dp),
+                    .padding(horizontal = 24.dp, vertical = if (short) 16.dp else 32.dp),
             ) {
                 LabelledReadout(label, readout, Modifier.weight(1f).fillMaxWidth())
                 Controls(controls, Modifier.fillMaxWidth())

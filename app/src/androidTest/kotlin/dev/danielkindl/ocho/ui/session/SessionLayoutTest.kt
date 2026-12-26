@@ -1,5 +1,9 @@
 package dev.danielkindl.ocho.ui.session
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
@@ -7,7 +11,9 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.then
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.danielkindl.ocho.domain.model.Phase
@@ -16,6 +22,8 @@ import dev.danielkindl.ocho.domain.model.SessionStatus
 import dev.danielkindl.ocho.domain.model.WorkoutMode
 import dev.danielkindl.ocho.ui.theme.OchoTheme
 import dev.danielkindl.ocho.ui.theme.phaseTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -37,23 +45,85 @@ class SessionLayoutTest {
     @Test
     fun smallPortrait_withLargeText_showsEverything() = assertUsable(DpSize(320.dp, 568.dp), fontScale = 2f)
 
-    private fun assertUsable(size: DpSize, fontScale: Float) {
+    /** Split screen: too short to stack with room to spare, too narrow for two columns. */
+    @Test
+    fun narrowAndShort_keepsTheControlLabelsWhole() {
+        showSession(DpSize(320.dp, 400.dp), fontScale = 2f)
+
+        composeRule.onNodeWithText("Pause").assertIsDisplayed().assertHeightIsAtLeast(96.dp)
+        composeRule.onNodeWithText("Stop").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        listOf("Pause", "Stop").forEach { label ->
+            val layout = layoutOf(label)
+            assertEquals("$label wraps", 1, layout.lineCount)
+            // Not hasVisualOverflow: it compares the paragraph's available width, not the line's.
+            val line = layout.getLineRight(0) - layout.getLineLeft(0)
+            assertTrue("$label is $line wide in ${layout.size}", line <= layout.size.width + 1f)
+            val height = layout.multiParagraph.height
+            assertTrue("$label is $height high in ${layout.size}", height <= layout.size.height + 1f)
+        }
+    }
+
+    @Test
+    fun narrowAndShort_showsEverything() = assertUsable(DpSize(320.dp, 400.dp), fontScale = 1f)
+
+    @Test
+    fun clock_isLargeAndKeepsItsSizeWhileItCounts() {
+        var remaining by mutableLongStateOf(600_000L)
         composeRule.setContent {
-            DeviceConfigurationOverride(
-                DeviceConfigurationOverride.ForcedSize(size) then
-                    DeviceConfigurationOverride.FontScale(fontScale),
-            ) {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(384.dp, 800.dp))) {
                 OchoTheme {
-                    RunningContent(state = RUNNING, theme = phaseTheme(Phase.WORK, dark = false), onPauseResume = {}, onStop = {})
+                    RunningContent(
+                        state = RUNNING.copy(remainingInPhaseMillis = remaining),
+                        theme = phaseTheme(Phase.WORK, dark = false),
+                        onPauseResume = {},
+                        onStop = {},
+                    )
                 }
             }
         }
+        val sizes = listOf(600_000L to "10:00", 599_000L to "9:59", 11_000L to "0:11").map { (millis, text) ->
+            remaining = millis
+            composeRule.waitForIdle()
+            layoutOf(text).layoutInput.style.fontSize.value
+        }
+
+        assertTrue("The clock is only ${sizes.first()}sp", sizes.first() > 100f)
+        assertEquals("The clock changes size: $sizes", 1, sizes.distinct().size)
+    }
+
+    private fun layoutOf(text: String): TextLayoutResult {
+        val results = mutableListOf<TextLayoutResult>()
+        composeRule.onNodeWithText(text, useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
+        return results.single()
+    }
+
+    private fun assertUsable(size: DpSize, fontScale: Float) {
+        showSession(size, fontScale)
 
         composeRule.onNodeWithText("Pause").assertIsDisplayed().assertHeightIsAtLeast(96.dp)
         composeRule.onNodeWithText("Stop").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithText("0:42").assertIsDisplayed()
         composeRule.onNodeWithText("round 3/8").assertIsDisplayed()
         composeRule.onNodeWithText("02:18").assertIsDisplayed()
+    }
+
+    private fun showSession(size: DpSize, fontScale: Float) {
+        composeRule.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.ForcedSize(size) then
+                    DeviceConfigurationOverride.FontScale(fontScale),
+            ) {
+                OchoTheme {
+                    RunningContent(
+                        state = RUNNING,
+                        theme = phaseTheme(Phase.WORK, dark = false),
+                        onPauseResume = {},
+                        onStop = {},
+                    )
+                }
+            }
+        }
     }
 
     private companion object {

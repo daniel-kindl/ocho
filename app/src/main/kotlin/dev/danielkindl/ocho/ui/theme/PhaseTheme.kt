@@ -1,7 +1,10 @@
 package dev.danielkindl.ocho.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import dev.danielkindl.ocho.domain.model.Phase
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * A phase's background plate and the text colour that goes on it.
@@ -47,6 +50,25 @@ fun phaseTheme(phase: Phase, dark: Boolean): PhaseTheme = when (phase) {
     Phase.REST -> if (dark) PhaseTheme(Green400, Ink) else PhaseTheme(Green200, Ink)
     Phase.COMPLETE -> if (dark) PhaseTheme(Violet700, Paper) else PhaseTheme(Violet600, Paper)
 }
+
+/**
+ * The text colour with the most contrast on [plate]: white or ink.
+ *
+ * For the frames between two phases. Fading the text as well would take it through the
+ * lightness of the plate, where it disappears. On every phase plate this is the
+ * phase's own [PhaseTheme.onPlate].
+ */
+fun readableOn(plate: Color): Color =
+    listOf(Paper, Ink).maxBy { contrastRatio(it, plate) }
+
+/** Contrast between two opaque colours, as WCAG defines it: 1 to 21. */
+private fun contrastRatio(a: Color, b: Color): Float {
+    val lighter = max(a.luminance(), b.luminance())
+    val darker = min(a.luminance(), b.luminance())
+    return (lighter + CONTRAST_OFFSET) / (darker + CONTRAST_OFFSET)
+}
+
+private const val CONTRAST_OFFSET = 0.05f
 
 /**
  * Error plate surface.

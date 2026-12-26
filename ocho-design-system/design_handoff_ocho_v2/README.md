@@ -147,11 +147,11 @@ val OnErrorSurface = Color(0xFFB3282D) // red-700
 3. **Round counter** — below the clock. JetBrains Mono, 24sp, full on-plate colour. The elapsed time follows at 16sp. Format `round 3/8`.
 4. **Controls** — bottom. Pause/resume primary target is **96dp**; all other targets minimum **48dp**. The primary fill is ink at 18% over the plate.
 
-In a window shorter than 480dp, such as a phone in landscape, the controls move beside the readout.
+In a window shorter than 480dp and at least 560dp wide, such as a phone in landscape, the controls move beside the readout.
 
 **Behaviour.** The screen holds a wake lock while a session runs, and keeps a live ongoing notification, so the clock survives a lock and a backgrounding.
 
-**Transition.** On phase change, the background colour crossfades over **340ms** on `cubic-bezier(.62,.02,.28,1)`. The audio cue and haptic fire **on the frame the interval flips** — never delayed by the animation. When the system animator duration scale is 0, the crossfade is zero and the colour swaps instantly; the cue is unaffected. Motion is decoration here, colour is information.
+**Transition.** On phase change, the background colour crossfades over **340ms** on `cubic-bezier(.62,.02,.28,1)`. The text does not fade: each frame uses white or ink, whichever has more contrast on the current plate. The audio cue and haptic fire **on the frame the interval flips** — never delayed by the animation. When the system animator duration scale is 0, the crossfade is zero and the colour swaps instantly; the cue is unaffected. Motion is decoration here, colour is information.
 
 ### Setup screen — run timeline
 

@@ -2,8 +2,10 @@ package dev.danielkindl.ocho.ui.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import dev.danielkindl.ocho.domain.model.Phase
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -20,6 +22,20 @@ class PhaseThemeContrastTest {
         assertReadable("$name control", theme.onPlate, theme.controlFill.compositeOver(theme.plate))
     }
 
+    /** Between two plates neither colour always reaches 4.5:1, but the text never fades into the plate. */
+    @Test
+    fun `text stays readable during the crossfade`() {
+        listOf(false, true).forEach { dark ->
+            val plates = Phase.entries.map { phaseTheme(it, dark).plate }
+            plates.flatMap { from -> plates.map { to -> from to to } }.forEach(::assertReadableBetween)
+        }
+    }
+
+    @Test
+    fun `the crossfade ends on the colour of the phase`() = forEveryTheme { name, theme ->
+        assertEquals(name, theme.onPlate, readableOn(theme.plate))
+    }
+
     @Test
     fun `work and rest differ in lightness as well as hue`() {
         listOf(false, true).forEach { dark ->
@@ -31,6 +47,14 @@ class PhaseThemeContrastTest {
     private fun forEveryTheme(check: (String, PhaseTheme) -> Unit) {
         Phase.entries.forEach { phase ->
             listOf(false, true).forEach { dark -> check("$phase dark=$dark", phaseTheme(phase, dark)) }
+        }
+    }
+
+    private fun assertReadableBetween(plates: Pair<Color, Color>) {
+        (0..20).forEach { step ->
+            val plate = lerp(plates.first, plates.second, step / 20f)
+            val ratio = contrast(readableOn(plate), plate)
+            assertTrue("$plates at $step/20 is only $ratio:1", ratio >= 4.3f)
         }
     }
 
