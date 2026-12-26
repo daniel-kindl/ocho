@@ -264,7 +264,9 @@ This keeps the anchoring intact across any number of pauses.
 ## Testing and coverage
 
 `domain/` and `data/` carry the unit tests, because they carry the logic. The GitHub
-updater and its validation are covered by flavor-specific JVM tests. Compose instrumentation tests
+updater and its validation are covered by flavor-specific JVM tests in `app/src/testGithub/`.
+Android Gradle takes the folder name from the variant, and ignores a folder with another
+name, such as `githubTest`, without a warning. Compose instrumentation tests
 cover Settings and Workout Setup semantics and accessibility, and CI compiles both
 flavor variants. CI does not execute an emulator suite: hosted attempts had repeated
 startup failures and an instrumentation failure. Local end-to-end checks use the
