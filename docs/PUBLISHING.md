@@ -155,7 +155,8 @@ manual start and the approval of the maintainer in the `play-upload` environment
 
 **Play release** sends a published release to production:
 
-1. Update `docs/play-store/release-notes.txt` and the images in `docs/play-store/`.
+1. Update `docs/play-store/release-notes.txt`, `description.txt`, `video.txt` and the images in
+   `docs/play-store/`.
 2. Release the version on GitHub, and bring the release into `dev`.
 3. Start **Play release** from the `dev` branch with the version, such as `3.9.0`.
    `completed` releases it to all users after the review by Google. `draft` leaves the
@@ -165,8 +166,8 @@ manual start and the approval of the maintainer in the `play-upload` environment
    Publishing overview, and send the changes for review. Google Play asks for this, for
    example, after it rejected an earlier change.
 
-It uploads the AAB that the release workflow built for the tag, with the release notes and
-the store images of that tag, for the default language (`tools/play-release.mjs`). It is one
+It uploads the AAB that the release workflow built for the tag, with the release notes, the
+description, the video link and the store images of that tag, for the default language (`tools/play-release.mjs`). It is one
 edit, so a failure before the last request changes nothing in the store. If the job says that
 the commit gave no clear answer, look in Play Console before you start it again. Keep Google Play Automatic Protection, installer checks,
 anti-tamper and similar restrictions disabled.
