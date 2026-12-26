@@ -9,6 +9,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+---
+
+## [3.9.0] - 2026-12-26
+
 ### Added
 - The home screen starts your last workout or any preset with one tap. New timers are
   below them.
@@ -42,6 +46,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - The final screen shows the time like the other screens: "1:00", not "01:00".
 - "Not now" on the notification question is remembered. Before, the question came back
   at each start of the app.
+
+### Internal
+- Update Kotlin to 2.5, the build JDK to 21 and the other libraries and tools.
+- A device test runs a complete workout in the real app.
+- A workflow sends a release and the store images to Google Play.
 
 ---
 
@@ -500,7 +509,8 @@ derived from a domain rather than the product name, so future renames are cosmet
 
 ---
 
-[Unreleased]: https://github.com/daniel-kindl/ocho/compare/v3.8.0...HEAD
+[Unreleased]: https://github.com/daniel-kindl/ocho/compare/v3.9.0...HEAD
+[3.9.0]: https://github.com/daniel-kindl/ocho/compare/v3.8.0...v3.9.0
 [3.8.0]: https://github.com/daniel-kindl/ocho/compare/v3.7.1...v3.8.0
 [3.7.1]: https://github.com/daniel-kindl/ocho/compare/v3.7.0...v3.7.1
 [3.7.0]: https://github.com/daniel-kindl/ocho/compare/v3.6.0...v3.7.0

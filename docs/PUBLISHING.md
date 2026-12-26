@@ -25,7 +25,8 @@ from source `a90a4d0` and declared `versionCode 16`. That release therefore used
 `versionName 3.7.1` and `versionCode 17`. Re-query the Play Console immediately
 before any future upload and raise the code if a newer artifact is already present.
 
-The 2026-12-26 release uses `versionName 3.8.0` and `versionCode 18`.
+The 2026-12-26 releases use `versionName 3.8.0` with `versionCode 18`, and `versionName 3.9.0`
+with `versionCode 19`. Google Play goes from 3.7.1 to 3.9.0.
 
 The flavor/build-type application IDs are:
 
