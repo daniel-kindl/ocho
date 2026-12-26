@@ -44,8 +44,9 @@ const socialImageUrl = Astro.site
     <meta name="twitter:description" content={description}>
     <meta name="twitter:image" content={socialImageUrl.href}>
   </head>
-  <body>
-    <SiteHeader currentPage={currentPage} />
+  <body class={`page-${currentPage}`}>
+    <a class="skip" href="#main-content">{copy.navigation.skipToContent}</a>
+    <SiteHeader><slot name="header" /></SiteHeader>
     <main id="main-content">
       <slot />
     </main>

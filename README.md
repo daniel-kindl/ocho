@@ -12,7 +12,7 @@ The app uses a large clock, clear phase colours, sound, and vibration so that yo
 
 <p>
   <a href="https://play.google.com/store/apps/details?id=dev.danielkindl.ocho"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="60"></a>
-  <a href="https://github.com/daniel-kindl/ocho/releases/latest"><img src="website/public/badges/github-apk.svg" alt="Download the Ocho APK from GitHub" height="60"></a>
+  <a href="https://github.com/daniel-kindl/ocho/releases/latest"><img src="docs/images/github-apk.svg" alt="Download the Ocho APK from GitHub" height="60"></a>
 </p>
 
 Project site: [daniel-kindl.github.io/ocho](https://daniel-kindl.github.io/ocho/)
@@ -24,28 +24,16 @@ The name **Ocho** has two references. An *ocho* is a figure-eight step in tango.
 ## Screenshots
 
 <p align="center">
-  <img src="website/public/screenshots/mockups/home.png" width="24%" alt="Home screen with cards for EMOM, Tabata, AMRAP and Custom Timer inside a Pixel 9a mockup.">
-  <img src="website/public/screenshots/mockups/tabata-setup.png" width="24%" alt="Tabata setup with 20 rounds, 45 seconds of work and 15 seconds of rest inside a Pixel 9a mockup.">
-  <img src="website/public/screenshots/mockups/tabata-work.png" width="24%" alt="Tabata work phase showing the current interval inside a Pixel 9a mockup.">
-  <img src="website/public/screenshots/mockups/tabata-rest.png" width="24%" alt="Tabata rest phase showing the recovery interval inside a Pixel 9a mockup.">
+  <img src="docs/images/home.png" width="30%" alt="Home screen: the last workout with a Start button, a preset, and the four timers.">
+  <img src="docs/images/setup.png" width="30%" alt="Custom Timer setup: work and rest as two large numbers with plus and minus buttons.">
+  <img src="docs/images/work.png" width="30%" alt="Work phase: a red screen with a large clock, the progress strip and the next interval.">
 </p>
 
 <p align="center">
-  <img src="website/public/screenshots/mockups/emom-setup.png" width="24%" alt="EMOM setup screen inside a Pixel 9a mockup.">
-  <img src="website/public/screenshots/mockups/prepare.png" width="24%" alt="Prepare countdown before the first interval inside a Pixel 9a mockup.">
-  <img src="website/public/screenshots/mockups/emom-paused.png" width="24%" alt="Paused EMOM session inside a Pixel 9a mockup.">
-  <img src="website/public/screenshots/mockups/finish.png" width="24%" alt="Completed workout summary inside a Pixel 9a mockup.">
+  <img src="docs/images/rest.png" width="30%" alt="Rest phase: a green screen with a large clock.">
+  <img src="docs/images/amrap.png" width="30%" alt="AMRAP: a large clock, the round count and a large Round button.">
+  <img src="docs/images/complete.png" width="30%" alt="Completed AMRAP with 12 rounds.">
 </p>
-
-<p align="center">
-  <img src="website/public/screenshots/mockups/custom-setup.png" width="24%" alt="Custom Timer setup with centered sets, work, and rest controls inside a Pixel 9a mockup.">
-  <img src="website/public/screenshots/mockups/emom-presets.png" width="24%" alt="EMOM setup with a compact saved preset row, summary, and delete action inside a Pixel 9a phone mockup.">
-  <img src="website/public/screenshots/mockups/amrap-presets.png" width="24%" alt="AMRAP setup with three distinct compact saved presets: Quick Start, Steady Pace, and Long Burn, inside a Pixel 9a phone mockup.">
-</p>
-
-The screenshots show the complete workout flow. They include mode selection, timer configuration, preparation, work, pause, rest, and completion. The bar above the Start control previews the workout structure before the workout starts.
-
-The preset screenshots show the compact two-line preset layout. The AMRAP example contains three saved workouts with different durations so that the values are easy to compare.
 
 During a workout, the current phase uses the complete screen. Work and rest use different colours and different lightness values.
 
@@ -174,6 +162,8 @@ npm run dev
 ```
 
 Create the production static output with `npm run build`.
+
+The README, social and Google Play images come from the app captures in `docs/images/captures`. Replace the captures and run `CHROME=/path/to/chrome npm run images` to render them again. The frames that the home page shows while you scroll are in `website/public/screens`.
 
 A push to `main` deploys `website/dist/` to GitHub Pages. A pull request that changes the website builds and verifies the site but does not deploy it.
 

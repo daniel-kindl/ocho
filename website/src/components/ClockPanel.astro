@@ -1,0 +1,20 @@
+---
+interface Props {
+  phase: 'work' | 'rest';
+  title: string;
+  alt: string;
+  /** The clock values in scroll order. Each one has the frame with the same index. */
+  clock: readonly string[];
+  frames: readonly string[];
+}
+
+const { phase, title, alt, clock, frames } = Astro.props;
+---
+
+<section class={`panel panel-pinned phase-${phase}`} data-panel data-clock={clock.join(' ')} data-frames={frames.join(' ')}>
+  <div class="panel-body">
+    <div class="clock" aria-hidden="true" data-clock-face>{clock[0]}</div>
+    <div class="phone"><img src={frames[0]} width="600" height="1220" loading="lazy" alt={alt} data-frame></div>
+    <h2>{title}</h2>
+  </div>
+</section>
