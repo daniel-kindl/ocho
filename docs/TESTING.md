@@ -25,6 +25,21 @@ followed by an instrumentation failure, so the emulator job is deliberately not 
 release gate. Connected execution remains a local release-candidate check on the
 documented AVD below.
 
+## Connected phone
+
+Run the device tests on a phone that is connected with USB debugging:
+
+```bash
+tools/device-test.sh                       # all tests
+tools/device-test.sh WorkoutJourneyTest    # one class
+```
+
+The script builds and installs the GitHub debug app, runs the tests, keeps the app and its
+data on the phone, and fails when a test fails. Keep the phone unlocked. The logs are in
+`app/build/device-test.log` and `app/build/device-test.logcat`. `WorkoutJourneyTest` starts
+the real app and runs a complete workout, so its last workout and its last timer values
+replace the ones in the debug app.
+
 ## Local emulator
 
 The configured local end-to-end test target is the `Pixel_9a` Android 17 (API 37)
