@@ -3,6 +3,7 @@ package dev.danielkindl.ocho.ui.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -36,7 +37,7 @@ private const val ROUTE_SETUP = "setup/{mode}"
  * Deliberately generic names, because naming
  * them after one mode's meaning would mislead in the other two.
  */
-private const val ROUTE_SESSION = "session/{mode}/{total}/{first}/{second}/{third}"
+internal const val ROUTE_SESSION = "session/{mode}/{total}/{first}/{second}/{third}"
 
 /** Builds a concrete setup route. */
 internal fun setupRoute(mode: WorkoutMode): String = "setup/${mode.name}"
@@ -78,6 +79,11 @@ private fun sessionRoute(
     third: Long = 0L,
 ): String = "session/${mode.name}/$total/$first/$second/$third"
 
+/** Opens the session screen, which starts the workout. */
+internal fun NavController.startSession(request: SessionRequest) {
+    navigate(sessionRoute(request))
+}
+
 /**
  * The whole navigation graph: home, setup, session, settings and licences.
  *
@@ -112,7 +118,7 @@ fun AppNavigation(activeSessionViewModel: ActiveSessionViewModel = hiltViewModel
             arguments = listOf(navArgument("mode") { type = NavType.StringType }),
         ) {
             WorkoutSetupScreen(
-                onStartSession = { request -> navController.navigate(sessionRoute(request)) },
+                onStartSession = navController::startSession,
                 onNavigateUp = { navController.navigateUp() },
             )
         }
