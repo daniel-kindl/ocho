@@ -75,7 +75,7 @@ fun PrimarySessionControl(
         shape = ControlShape,
         colors = ButtonDefaults.buttonColors(
             containerColor = theme.controlFill,
-            contentColor = theme.onPlate,
+            contentColor = theme.onControl,
         ),
     ) {
         Icon(painter = icon, contentDescription = null, modifier = Modifier.size(CONTROL_ICON_SIZE))

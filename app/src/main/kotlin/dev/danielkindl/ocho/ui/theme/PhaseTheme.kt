@@ -1,6 +1,7 @@
 package dev.danielkindl.ocho.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import dev.danielkindl.ocho.domain.model.Phase
 import kotlin.math.max
@@ -21,6 +22,15 @@ data class PhaseTheme(val plate: Color, val onPlate: Color) {
      */
     val controlFill: Color
         get() = Ink.copy(alpha = CONTROL_FILL_ALPHA)
+
+    /**
+     * Label colour of the primary session control, chosen against its fill.
+     *
+     * The same as [onPlate] on every phase plate. Between two plates the fill can be
+     * dark enough to need the other one.
+     */
+    val onControl: Color
+        get() = readableOn(controlFill.compositeOver(plate))
 }
 
 private const val CONTROL_FILL_ALPHA = 0.18f
@@ -52,14 +62,17 @@ fun phaseTheme(phase: Phase, dark: Boolean): PhaseTheme = when (phase) {
 }
 
 /**
- * The text colour with the most contrast on [plate]: white or ink.
+ * The first of white, ink and black that has 4.5:1 contrast on [background].
  *
  * For the frames between two phases. Fading the text as well would take it through the
  * lightness of the plate, where it disappears. On every phase plate this is the
- * phase's own [PhaseTheme.onPlate].
+ * phase's own [PhaseTheme.onPlate]. Black is for the few mid-tones where neither of
+ * the two is enough. One of white and black always is.
  */
-fun readableOn(plate: Color): Color =
-    listOf(Paper, Ink).maxBy { contrastRatio(it, plate) }
+fun readableOn(background: Color): Color =
+    listOf(Paper, Ink).firstOrNull { contrastRatio(it, background) >= MIN_CONTRAST } ?: Color.Black
+
+private const val MIN_CONTRAST = 4.5f
 
 /** Contrast between two opaque colours, as WCAG defines it: 1 to 21. */
 private fun contrastRatio(a: Color, b: Color): Float {

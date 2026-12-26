@@ -151,7 +151,7 @@ In a window shorter than 480dp and at least 560dp wide, such as a phone in lands
 
 **Behaviour.** The screen holds a wake lock while a session runs, and keeps a live ongoing notification, so the clock survives a lock and a backgrounding.
 
-**Transition.** On phase change, the background colour crossfades over **340ms** on `cubic-bezier(.62,.02,.28,1)`. The text does not fade: each frame uses white or ink, whichever has more contrast on the current plate. The audio cue and haptic fire **on the frame the interval flips** — never delayed by the animation. When the system animator duration scale is 0, the crossfade is zero and the colour swaps instantly; the cue is unaffected. Motion is decoration here, colour is information.
+**Transition.** On phase change, the background colour crossfades over **340ms** on `cubic-bezier(.62,.02,.28,1)`. The text does not fade: each frame uses white, ink or black, the first that has 4.5:1 on the current plate. The audio cue and haptic fire **on the frame the interval flips** — never delayed by the animation. When the system animator duration scale is 0, the crossfade is zero and the colour swaps instantly; the cue is unaffected. Motion is decoration here, colour is information.
 
 ### Setup screen — run timeline
 
