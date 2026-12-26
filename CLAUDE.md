@@ -32,7 +32,7 @@ the following patch release. Delete the user-scope `JAVA_HOME`, and any user-sco
 ## Rules
 
 **Warnings are errors.** Kotlin, detekt, and Android Lint all fail on warnings.
-Three lint checks are disabled in `app/build.gradle.kts` because they report on the
+Four lint checks are disabled in `app/build.gradle.kts` because they report on the
 environment, not the code; don't add to that list to make a build pass.
 
 **Everything public in the app source sets needs KDoc**, enforced by detekt. Write *why*,
