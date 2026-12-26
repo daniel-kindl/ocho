@@ -3,6 +3,7 @@ package dev.danielkindl.ocho.ui.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -36,7 +37,7 @@ private const val ROUTE_SETUP = "setup/{mode}"
  * Deliberately generic names, because naming
  * them after one mode's meaning would mislead in the other two.
  */
-private const val ROUTE_SESSION = "session/{mode}/{total}/{first}/{second}/{third}"
+internal const val ROUTE_SESSION = "session/{mode}/{total}/{first}/{second}/{third}"
 
 /** Builds a concrete setup route. */
 internal fun setupRoute(mode: WorkoutMode): String = "setup/${mode.name}"
@@ -79,6 +80,23 @@ private fun sessionRoute(
 ): String = "session/${mode.name}/$total/$first/$second/$third"
 
 /**
+ * Opens straight into a workout that is already running, which is what happens when
+ * the user taps the ongoing notification.
+ *
+ * Runs once for each time the graph is composed: re-navigating on every state change
+ * would trap the user on the session screen.
+ */
+@Composable
+internal fun OpenRunningSession(
+    navController: NavController,
+    activeRequest: () -> SessionRequest?,
+) {
+    LaunchedEffect(Unit) {
+        activeRequest()?.let { request -> navController.navigate(sessionRoute(request)) }
+    }
+}
+
+/**
  * The whole navigation graph: home, setup, session, settings and licences.
  *
  * Session configuration travels as route arguments rather than shared state, so the
@@ -89,14 +107,7 @@ private fun sessionRoute(
 fun AppNavigation(activeSessionViewModel: ActiveSessionViewModel = hiltViewModel()) {
     val navController = rememberNavController()
 
-    // Open straight into a workout that is already running, which is what happens
-    // when the user taps the ongoing notification. Keyed on Unit so it runs once:
-    // re-navigating on every state change would trap the user on the session screen.
-    LaunchedEffect(Unit) {
-        activeSessionViewModel.activeSessionRequest()?.let { request ->
-            navController.navigate(sessionRoute(request))
-        }
-    }
+    OpenRunningSession(navController, activeSessionViewModel::activeSessionRequest)
 
     NavHost(navController = navController, startDestination = ROUTE_HOME) {
 
