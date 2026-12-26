@@ -4,7 +4,8 @@
  *   PLAY_SERVICE_ACCOUNT_JSON=... node tools/play-release.mjs <app.aab> <version> <draft|completed>
  *
  * Everything goes into one edit. Google Play changes nothing before the commit at the end, so
- * a failure on the way leaves the store as it was.
+ * a failure on the way leaves the store as it was. Only a lost answer to the commit itself
+ * leaves the result open.
  */
 import { createSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -41,7 +42,9 @@ async function send(method, url, { body, type = 'application/json', token } = {}
     signal: AbortSignal.timeout(180_000),
   });
   const text = await response.text();
-  if (!response.ok) throw new Error(`${method} ${new URL(url).pathname}: ${response.status} ${text}`);
+  if (!response.ok) {
+    throw Object.assign(new Error(`${method} ${new URL(url).pathname}: ${response.status} ${text}`), { refused: response.status < 500 });
+  }
   return text ? JSON.parse(text) : {};
 }
 
@@ -85,9 +88,15 @@ try {
   }
 
   await call('POST', `/${id}:validate`);
-  await call('POST', `/${id}:commit`);
-  console.log('Sent to Google Play');
 } catch (error) {
   await call('DELETE', `/${id}`).catch(() => {});
   throw error;
 }
+
+try {
+  await call('POST', `/${id}:commit`);
+} catch (error) {
+  if (error.refused) throw error;
+  throw new Error('No clear answer to the commit. The release can be in Google Play: look in Play Console before you start again', { cause: error });
+}
+console.log('Sent to Google Play');

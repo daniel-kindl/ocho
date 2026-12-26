@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 
-async function release({ failAt, status = 'completed' } = {}) {
+async function release({ failAt, dropAt, status = 'completed' } = {}) {
   const requests = [];
   const server = createServer(async (request, response) => {
     const body = Buffer.concat(await request.toArray()).toString();
@@ -19,6 +19,7 @@ async function release({ failAt, status = 'completed' } = {}) {
     }
     const name = `${request.method} ${request.url.replace(/^.*\/edits/, '').replace('?uploadType=media', '')}`;
     requests.push({ name, body });
+    if (name === dropAt) return request.socket.destroy();
     if (name === failAt) return response.writeHead(403).end('{}');
     return response.end('{"id":"E","defaultLanguage":"en-US","versionCode":19}');
   });
@@ -28,16 +29,19 @@ async function release({ failAt, status = 'completed' } = {}) {
   const account = { client_email: 'test@example.invalid', token_uri: `${host}/token`, private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) };
   const child = spawn(process.execPath, [join(import.meta.dirname, 'play-release.mjs'), import.meta.filename, '3.9.0', status], {
     env: { ...process.env, PLAY_API: host, PLAY_SERVICE_ACCOUNT_JSON: JSON.stringify(account) },
-    stdio: 'ignore',
+    stdio: ['ignore', 'ignore', 'pipe'],
   });
+  const output = child.stderr.toArray();
   const [exitCode] = await once(child, 'exit');
   server.close();
-  return { exitCode, requests, names: requests.map(({ name }) => name) };
+  return { exitCode, output: Buffer.concat(await output).toString(), requests, names: requests.map(({ name }) => name) };
 }
 
-const [sent, failed, draft, invalid] = await Promise.all([
+const [sent, failed, refused, dropped, draft, invalid] = await Promise.all([
   release(),
   release({ failAt: 'POST /E/listings/en-US/tenInchScreenshots' }),
+  release({ failAt: 'POST /E:commit' }),
+  release({ dropAt: 'POST /E:commit' }),
   release({ status: 'draft' }),
   release({ status: 'all' }),
 ]);
@@ -51,6 +55,9 @@ assert.deepEqual([production.name, production.versionCodes, production.status], 
 assert.equal(failed.exitCode, 1);
 assert(!failed.names.includes('POST /E:commit'), 'a failed upload must not reach the store');
 assert.equal(failed.names.at(-1), 'DELETE /E');
+
+assert.deepEqual([refused.exitCode, refused.output.includes('look in Play Console')], [1, false]);
+assert.deepEqual([dropped.exitCode, dropped.output.includes('look in Play Console')], [1, true]);
 
 assert.equal(JSON.parse(draft.requests.find(({ name }) => name === 'PUT /E/tracks/production').body).releases[0].status, 'draft');
 assert.deepEqual([invalid.exitCode, invalid.names], [1, []]);

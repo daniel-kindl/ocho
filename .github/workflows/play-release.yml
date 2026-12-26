@@ -33,9 +33,11 @@ jobs:
       actions: read
 
     steps:
-      - name: Checkout
+      # The tag, not the branch: the notes and the images must belong to the same release.
+      - name: Checkout the release
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: refs/tags/v${{ inputs.version }}
           persist-credentials: false
 
       - name: Download the bundle of the release
@@ -44,8 +46,8 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          run=$(gh run list --workflow release.yml --branch "v$VERSION" --event push --status success \
-            --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          run=$(gh run list --workflow release.yml --branch "v$VERSION" --commit "$(git rev-parse HEAD)" \
+            --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           [[ -n "$run" ]] || { echo "::error::No successful release run for v$VERSION"; exit 1; }
           gh run download "$run" --name play-release-bundle --dir "$RUNNER_TEMP/bundle"
           sha256sum "$RUNNER_TEMP/bundle/app-play-release.aab"

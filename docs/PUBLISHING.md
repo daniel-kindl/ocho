@@ -162,9 +162,10 @@ manual start and the approval of the maintainer in the `play-upload` environment
    last step to you in Play Console.
 4. Approve the waiting job.
 
-It uploads the AAB that the release workflow built for the tag, the release notes and the
-store images of the default language in one edit, so a failure changes nothing in the store
-(`tools/play-release.mjs`). Keep Google Play Automatic Protection, installer checks,
+It uploads the AAB that the release workflow built for the tag, with the release notes and
+the store images of that tag, for the default language (`tools/play-release.mjs`). It is one
+edit, so a failure before the last request changes nothing in the store. If the job says that
+the commit gave no clear answer, look in Play Console before you start it again. Keep Google Play Automatic Protection, installer checks,
 anti-tamper and similar restrictions disabled.
 
 **Dev CI**, started from the `dev` branch with the exact API track name of the
