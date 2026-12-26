@@ -44,7 +44,7 @@ async function send(method, url, { body, type = 'application/json', token } = {}
   });
   const text = await response.text();
   if (!response.ok) {
-    throw Object.assign(new Error(`${method} ${new URL(url).pathname}: ${response.status} ${text}`), { refused: response.status < 500 });
+    throw Object.assign(new Error(`${method} ${new URL(url).pathname}: ${response.status} ${text}`), { status: response.status, refused: response.status < 500 });
   }
   return text ? JSON.parse(text) : {};
 }
@@ -98,7 +98,7 @@ async function commit() {
     await call('POST', `/${id}:commit`);
     return 'Sent to Google Play for review';
   } catch (error) {
-    if (!error.refused || !error.message.includes('changesNotSentForReview')) throw error;
+    if (error.status !== 400 || !error.message.includes('set the query parameter changesNotSentForReview to true')) throw error;
   }
   await call('POST', `/${id}:commit?changesNotSentForReview=true`);
   return 'Saved in Google Play, NOT in review yet. Send it for review in Play Console, under Publishing overview';

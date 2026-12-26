@@ -8,7 +8,10 @@ import { join } from 'node:path';
 
 const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 
-async function release({ failAt, dropAt, manualReview, status = 'completed' } = {}) {
+/** The answer of Google Play on 2026-12-26. */
+const manualReview = 'Changes cannot be sent for review automatically. Please set the query parameter changesNotSentForReview to true.';
+
+async function release({ failAt, dropAt, commitError, status = 'completed' } = {}) {
   const requests = [];
   const server = createServer(async (request, response) => {
     const body = Buffer.concat(await request.toArray()).toString();
@@ -20,7 +23,7 @@ async function release({ failAt, dropAt, manualReview, status = 'completed' } = 
     const name = `${request.method} ${request.url.replace(/^.*\/edits/, '').replace('?uploadType=media', '')}`;
     requests.push({ name, body });
     if (name === dropAt) return request.socket.destroy();
-    if (manualReview && name === 'POST /E:commit') return response.writeHead(400).end('{"error":"Please set the query parameter changesNotSentForReview to true"}');
+    if (commitError && name === 'POST /E:commit') return response.writeHead(400).end(commitError);
     if (name === failAt) return response.writeHead(403).end('{}');
     return response.end('{"id":"E","defaultLanguage":"en-US","versionCode":19}');
   });
@@ -38,13 +41,14 @@ async function release({ failAt, dropAt, manualReview, status = 'completed' } = 
   return { exitCode, output: Buffer.concat((await output).flat()).toString(), requests, names: requests.map(({ name }) => name) };
 }
 
-const [sent, failed, refused, dropped, manual, manualDropped, draft, invalid] = await Promise.all([
+const [sent, failed, refused, dropped, manual, manualDropped, otherError, draft, invalid] = await Promise.all([
   release(),
   release({ failAt: 'POST /E/listings/en-US/tenInchScreenshots' }),
   release({ failAt: 'POST /E:commit' }),
   release({ dropAt: 'POST /E:commit' }),
-  release({ manualReview: true }),
-  release({ manualReview: true, dropAt: 'POST /E:commit?changesNotSentForReview=true' }),
+  release({ commitError: manualReview }),
+  release({ commitError: manualReview, dropAt: 'POST /E:commit?changesNotSentForReview=true' }),
+  release({ commitError: 'Invalid request: changesNotSentForReview must not be set.' }),
   release({ status: 'draft' }),
   release({ status: 'all' }),
 ]);
@@ -67,6 +71,7 @@ assert.equal(dropped.names.at(-1), 'POST /E:commit');
 
 assert.deepEqual([manual.exitCode, manual.output.includes('NOT in review yet')], [0, true]);
 assert.deepEqual(manual.names.slice(-2), ['POST /E:commit', 'POST /E:commit?changesNotSentForReview=true']);
+assert.deepEqual([otherError.exitCode, ...otherError.names.slice(-2)], [1, 'POST /E:commit', 'DELETE /E']);
 assert.deepEqual([manualDropped.exitCode, manualDropped.output.includes('look in Play Console')], [1, true]);
 
 assert.equal(JSON.parse(draft.requests.find(({ name }) => name === 'PUT /E/tracks/production').body).releases[0].status, 'draft');
