@@ -1,5 +1,6 @@
 package dev.danielkindl.ocho.ui.settings
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -116,6 +117,7 @@ fun SettingsScreen(
             onOpenPrivacyPolicy = {
                 context.startActivity(Intent(Intent.ACTION_VIEW, PRIVACY_POLICY_URI.toUri()))
             },
+            onOpenStoreListing = storeListingUri?.let { uri -> { openStoreListing(context, uri) } },
             onSoundEnabled = viewModel::setSoundEnabled,
             onVibrationEnabled = viewModel::setVibrationEnabled,
             onCountdownBeepsEnabled = viewModel::setCountdownBeepsEnabled,
@@ -136,6 +138,8 @@ class SettingsContentActions(
     val onOpenNotifications: () -> Unit,
     /** Opens the published privacy policy. */
     val onOpenPrivacyPolicy: () -> Unit,
+    /** Opens the store listing for a rating, or null in a flavor without one. */
+    val onOpenStoreListing: (() -> Unit)?,
     /** Persists a new sound preference. */
     val onSoundEnabled: (Boolean) -> Unit,
     /** Persists a new vibration preference. */
@@ -341,6 +345,19 @@ private fun SettingsAboutSection(actions: SettingsContentActions) {
                 onClick = actions.onOpenFeedback,
             ),
         )
+        actions.onOpenStoreListing?.let { onOpenStoreListing ->
+            SettingsDivider()
+            ListItem(
+                content = { Text(stringResource(R.string.settings_rate)) },
+                supportingContent = { Text(stringResource(R.string.settings_rate_description)) },
+                trailingContent = { SettingsChevron() },
+                modifier = Modifier.clickable(
+                    role = Role.Button,
+                    onClickLabel = stringResource(R.string.settings_open_rate),
+                    onClick = onOpenStoreListing,
+                ),
+            )
+        }
         SettingsDivider()
         // Required, not decorative: bundled notices must travel with every copy.
         ListItem(
@@ -472,6 +489,14 @@ private const val FEEDBACK_EMAIL = "support@danielkindl.dev"
 private const val FEEDBACK_ISSUES_URI = "https://github.com/daniel-kindl/ocho/issues"
 
 private val MAX_CONTENT_WIDTH = 640.dp
+
+internal fun openStoreListing(context: Context, uri: String) {
+    try {
+        context.startActivity(Intent(Intent.ACTION_VIEW, uri.toUri()))
+    } catch (_: ActivityNotFoundException) {
+        // A restricted profile can have neither Google Play nor a browser. A rating is not worth a crash.
+    }
+}
 
 private fun openFeedback(context: Context, versionName: String) {
     val emailIntent = Intent(

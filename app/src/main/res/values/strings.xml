@@ -130,6 +130,9 @@
     <string name="settings_feedback">Feedback</string>
     <string name="settings_feedback_description">Send feedback or report an issue</string>
     <string name="settings_open_feedback">Open feedback</string>
+    <string name="settings_rate">Rate Ocho</string>
+    <string name="settings_rate_description">Write a review on Google Play</string>
+    <string name="settings_open_rate">Open Google Play</string>
     <string name="settings_licences">Licences</string>
     <string name="settings_licences_description">Open-source notices</string>
     <string name="settings_open_licences">Open licences</string>
