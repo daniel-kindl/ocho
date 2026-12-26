@@ -7,7 +7,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [Unreleased]
+## [3.8.0] - 2026-12-26
 
 ### Fixed
 - A change of the device time during a workout, for example an automatic network
@@ -27,9 +27,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   first start.
 - The notification counts down 3, 2, 1 before a workout starts. Before, it showed 0:00.
 
+### Internal
+- Update Gradle, the Android Gradle plugin, Kotlin, Compose, Hilt and the other
+  libraries.
+- Add a generator for captioned Play Store screenshots.
+
 ---
 
-## [3.7.1] - Unreleased
+## [3.7.1] - 2026-09-17
 
  ### Security
  - Add a release-workflow provenance guard that rejects tags whose commit is not
@@ -48,7 +53,7 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Make CI compile both flavor instrumentation tests and document the local
   Pixel_9a Android 17/API 37 release-candidate checks.
 - Refresh website canonical/social metadata and add deterministic static-output
-  verification. Google Play remains marked coming soon until a public listing exists.
+  verification. Google Play is now publicly available for the Play distribution.
 
 ---
 
@@ -457,7 +462,7 @@ derived from a domain rather than the product name, so future renames are cosmet
 
 ---
 
-[Unreleased]: https://github.com/daniel-kindl/ocho/compare/v3.7.0...HEAD
+[Unreleased]: https://github.com/daniel-kindl/ocho/compare/v3.7.1...HEAD
 [3.7.1]: https://github.com/daniel-kindl/ocho/compare/v3.7.0...v3.7.1
 [3.7.0]: https://github.com/daniel-kindl/ocho/compare/v3.6.0...v3.7.0
 [3.6.1]: https://github.com/daniel-kindl/ocho/compare/v3.6.0...v3.6.1
