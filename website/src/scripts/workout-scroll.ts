@@ -11,6 +11,7 @@ interface Panel {
   shown: number;
 }
 
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const root = document.documentElement;
 const header = document.querySelector<HTMLElement>('.site-header');
 const bars = [...document.querySelectorAll<HTMLElement>('[data-progress] i')];
@@ -29,12 +30,12 @@ const panels: Panel[] = [...document.querySelectorAll<HTMLElement>('[data-panel]
 
 const clamp = (value: number): number => Math.min(1, Math.max(0, value));
 
-/** Shows the last wanted frame that is loaded, so that the phone never goes blank. */
+/** Moves the clock and the phone together. Waits for the frame, so that both show the same time. */
 function show(panel: Panel, step: number): void {
   if (step === panel.shown) return;
-  const frame = panel.loaded[step];
-  if (panel.image && frame) {
-    if (!frame.complete || frame.naturalWidth === 0) return;
+  if (panel.image) {
+    const frame = panel.loaded.at(step);
+    if (!frame?.complete || frame.naturalWidth === 0) return;
     panel.image.src = frame.src;
   }
   if (panel.face) panel.face.textContent = panel.clock[step];
@@ -51,7 +52,7 @@ function update(): void {
     panel.bar.style.setProperty('--done', String(clamp((headerMiddle - box.top) / box.height)));
 
     const pinned = box.height - window.innerHeight;
-    if (panel.clock.length > 1 && pinned > 1) {
+    if (!reducedMotion.matches && panel.clock.length > 1 && pinned > 1) {
       show(panel, Math.min(panel.clock.length - 1, Math.floor(clamp(-box.top / pinned) * panel.clock.length)));
     }
   }
@@ -71,7 +72,7 @@ function requestUpdate(): void {
   });
 }
 
-if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if (!reducedMotion.matches) {
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       const panel = panels.find(({ element }) => element === entry.target);

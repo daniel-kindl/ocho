@@ -79,6 +79,12 @@ img { display: block; }
 .site-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 32px var(--side); font-size: 16px; }
 .site-footer .wordmark { margin-right: auto; font-size: 24px; }
 
+/* Without the script, the header cannot take the colour of the panel under it. */
+@media (scripting: none) {
+  .page-home .site-header { position: absolute; }
+  .progress { visibility: hidden; }
+}
+
 /* Buttons */
 .button {
   display: inline-flex;
@@ -149,7 +155,7 @@ img { display: block; }
 .mode-strip .mode-rest { background: #fff; }
 
 /* The clock runs while its panel is pinned. */
-@media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 540px) {
   .panel-pinned { height: 220svh; }
   .panel-hero { height: 160svh; }
   .panel-pinned .panel-body { position: sticky; top: 0; height: 100svh; }

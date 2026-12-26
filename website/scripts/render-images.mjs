@@ -76,7 +76,7 @@ const images = [
     file: 'website/public/social/ocho-social-1200x630.png',
     size: [1200, 630],
     phase: 'work',
-    body: `<div class="clock" style="position:absolute;left:44px;top:72px;font-size:380px">0:20</div>
+    body: `<div class="clock" style="position:absolute;left:44px;top:72px;font-size:380px">0:15</div>
       <h1 style="position:absolute;left:60px;bottom:56px;font-size:60px">The interval timer you<br>can read from across<br>the gym.</h1>
       ${phone('work', 300, 'position:absolute;right:56px;top:60px')}`,
   },

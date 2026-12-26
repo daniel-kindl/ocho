@@ -12,7 +12,7 @@ The app uses a large clock, clear phase colours, sound, and vibration so that yo
 
 <p>
   <a href="https://play.google.com/store/apps/details?id=dev.danielkindl.ocho"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="60"></a>
-  <a href="https://github.com/daniel-kindl/ocho/releases/latest"><img src="website/public/badges/github-apk.svg" alt="Download the Ocho APK from GitHub" height="60"></a>
+  <a href="https://github.com/daniel-kindl/ocho/releases/latest"><img src="docs/images/github-apk.svg" alt="Download the Ocho APK from GitHub" height="60"></a>
 </p>
 
 Project site: [daniel-kindl.github.io/ocho](https://daniel-kindl.github.io/ocho/)
