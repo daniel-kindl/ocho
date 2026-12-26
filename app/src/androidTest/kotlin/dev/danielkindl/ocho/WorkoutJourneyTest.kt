@@ -47,6 +47,7 @@ class WorkoutJourneyTest {
         waitFor("set 2/2")
         waitFor("COMPLETE")
         assertElapsed(seconds = 15, start)
+        composeRule.onNodeWithText("0:15").assertIsDisplayed()
 
         composeRule.onNodeWithText("Done").performClick()
         composeRule.onNodeWithContentDescription("Back").performClick()
