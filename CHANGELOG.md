@@ -7,6 +7,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- An update download goes on when you leave Settings. Before, leaving Settings
+  canceled it. (GitHub version only.)
+
+---
+
 ## [3.7.1] - Unreleased
 
  ### Security
