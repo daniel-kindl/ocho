@@ -41,6 +41,9 @@ class LocalizedTextTest {
         "8 × 0:20/0:10 · 4:00" to { classic.summaryText() },
         "20 × 1:00 · 20:00" to { WorkoutSetupUiState(WorkoutMode.EMOM).summaryText() },
         "AMRAP · 12:00" to { WorkoutSetupUiState(WorkoutMode.AMRAP, totalMinutes = 12).summaryText() },
+        "3 × 0:45/0:15 · 2:45" to {
+            WorkoutSetupUiState(WorkoutMode.CUSTOM, setCount = 3, workSeconds = 45, restSeconds = 15).summaryText()
+        },
         "8 rounds · 4:00" to { classic.lengthText() },
         "1 set · 0:45" to { WorkoutSetupUiState(WorkoutMode.CUSTOM, setCount = 1).lengthText() },
     )

@@ -35,6 +35,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - New README, social and Google Play images show the current app.
 
 ### Fixed
+- A saved Custom preset no longer closes the app. Before, Ocho stopped each time it showed
+  one, so the Custom timer did not open again.
 - Stop keeps its full size and its label in landscape. The controls now sit beside
   the clock there.
 - The clock is bold and fills the width of the screen. Before, it was thin and small.

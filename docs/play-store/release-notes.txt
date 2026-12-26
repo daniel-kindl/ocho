@@ -4,4 +4,5 @@
 • Count your AMRAP rounds with one large button.
 • Open a preset to change it.
 • Larger clock and text, and better contrast.
+• Fixed: Ocho closed when you saved a Custom preset.
 • Many fixes for the timer, rotation and notifications.
