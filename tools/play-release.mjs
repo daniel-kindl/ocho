@@ -1,7 +1,9 @@
 /**
  * Sends one release to Google Play: the bundle, its release notes and the store images.
  *
- *   PLAY_SERVICE_ACCOUNT_JSON=... node tools/play-release.mjs <app.aab> <version> <draft|completed>
+ *   PLAY_SERVICE_ACCOUNT_JSON=... node tools/play-release.mjs <app.aab> <version> <draft|completed> <assets>
+ *
+ * <assets> is the docs/play-store folder of the released version.
  *
  * Everything goes into one edit. Google Play changes nothing before the commit at the end, so
  * a failure on the way leaves the store as it was. Only a lost answer to the commit itself
@@ -9,15 +11,14 @@
  */
 import { createSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 
 const packageName = 'dev.danielkindl.ocho';
-const [bundlePath, version, status] = process.argv.slice(2);
-if (!/^\d+\.\d+\.\d+$/.test(version ?? '') || !['draft', 'completed'].includes(status)) {
-  throw new Error('Usage: node tools/play-release.mjs <app.aab> <version> <draft|completed>');
+const [bundlePath, version, status, assets] = process.argv.slice(2);
+if (!/^\d+\.\d+\.\d+$/.test(version ?? '') || !['draft', 'completed'].includes(status) || !assets) {
+  throw new Error('Usage: node tools/play-release.mjs <app.aab> <version> <draft|completed> <assets>');
 }
 
-const assets = join(resolve(import.meta.dirname, '..'), 'docs/play-store');
 const images = {
   featureGraphic: ['ocho-feature-graphic-1024x500'],
   phoneScreenshots: ['screenshot-01-work', 'screenshot-02-setup', 'screenshot-03-rounds', 'screenshot-04-home', 'screenshot-05-modes', 'screenshot-06-done'],
@@ -86,17 +87,29 @@ try {
     for (const picture of pictures) await upload(`/${id}/listings/${defaultLanguage}/${type}`, picture, 'image/png');
     console.log(`Images, ${defaultLanguage}: ${pictures.length} ${type}`);
   }
-
-  await call('POST', `/${id}:validate`);
 } catch (error) {
   await call('DELETE', `/${id}`).catch(() => {});
   throw error;
 }
 
+/** Google Play can refuse to start the review itself, for example after it rejected a change. */
+async function commit() {
+  try {
+    await call('POST', `/${id}:commit`);
+    return 'Sent to Google Play for review';
+  } catch (error) {
+    if (!error.refused || !error.message.includes('changesNotSentForReview')) throw error;
+  }
+  await call('POST', `/${id}:commit?changesNotSentForReview=true`);
+  return 'Saved in Google Play, NOT in review yet. Send it for review in Play Console, under Publishing overview';
+}
+
 try {
-  await call('POST', `/${id}:commit`);
+  console.log(await commit());
 } catch (error) {
-  if (error.refused) throw error;
+  if (error.refused) {
+    await call('DELETE', `/${id}`).catch(() => {});
+    throw error;
+  }
   throw new Error('No clear answer to the commit. The release can be in Google Play: look in Play Console before you start again', { cause: error });
 }
-console.log('Sent to Google Play');

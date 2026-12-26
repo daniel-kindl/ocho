@@ -33,10 +33,16 @@ jobs:
       actions: read
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
       # The tag, not the branch: the notes and the images must belong to the same release.
       - name: Checkout the release
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          path: release
           ref: refs/tags/v${{ inputs.version }}
           persist-credentials: false
 
@@ -46,7 +52,7 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          run=$(gh run list --workflow release.yml --branch "v$VERSION" --commit "$(git rev-parse HEAD)" \
+          run=$(gh run list --workflow release.yml --branch "v$VERSION" --commit "$(git -C release rev-parse HEAD)" \
             --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
           [[ -n "$run" ]] || { echo "::error::No successful release run for v$VERSION"; exit 1; }
           gh run download "$run" --name play-release-bundle --dir "$RUNNER_TEMP/bundle"
@@ -60,4 +66,4 @@ jobs:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           VERSION: ${{ inputs.version }}
           STATUS: ${{ inputs.status }}
-        run: node tools/play-release.mjs "$RUNNER_TEMP/bundle/app-play-release.aab" "$VERSION" "$STATUS"
+        run: node tools/play-release.mjs "$RUNNER_TEMP/bundle/app-play-release.aab" "$VERSION" "$STATUS" release/docs/play-store
