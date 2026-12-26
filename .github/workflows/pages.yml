@@ -49,6 +49,13 @@ jobs:
         working-directory: website
         run: npm run verify
 
+      # Chrome is part of the runner image.
+      - name: Check the home page in a browser
+        working-directory: website
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: npm run check:page
+
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:

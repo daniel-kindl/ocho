@@ -25,7 +25,8 @@ Timer. If you find those names anywhere, they are stale.
 - Oracle: `app/src/test`, `app/src/testGithub`, `app/src/androidTest`, `detekt.yml`, the `lint` block in `app/build.gradle.kts`, `website/scripts/verify.mjs`, `website/scripts/check-page.mjs`. Add new checks freely. Do not change or remove an existing expectation, skip or runner setting without the owner's decision.
 
 CI on a pull request runs the unit tests and detekt, and compiles the device tests. Lint runs
-only in the release workflow. No workflow runs the device tests or `check:page`.
+only in the release workflow. A website change also runs the three website checks. No workflow
+runs the device tests: hosted emulators were not reliable (`docs/TESTING.md`).
 
 ## Other commands
 
