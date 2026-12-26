@@ -13,7 +13,7 @@ see the [README](../README.md).
 | Android Gradle Plugin | `agp` in `gradle/libs.versions.toml` |
 | Kotlin | `kotlin` in `gradle/libs.versions.toml` |
 | Gradle wrapper | `gradle/wrapper/gradle-wrapper.properties` |
-| JDK | 17 |
+| JDK | 21 |
 | Compile SDK | 37.2 |
 | Min Android SDK | 26 (Android 8.0) |
 | Target SDK | 36 |
