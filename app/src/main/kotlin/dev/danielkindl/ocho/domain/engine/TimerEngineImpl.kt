@@ -42,7 +42,7 @@ class TimerEngineImpl(
         // many rounds a workout has.
         val totalIntervals = SessionRequest.Emom(config).toPlan().totalRounds
         job = scope.launch {
-            val startTime = clock.currentTimeMillis()
+            val startTime = clock.elapsedRealtimeMillis()
             var lastCompletedInterval = 0
             var lastCountdownSecond = 0
 
@@ -53,7 +53,7 @@ class TimerEngineImpl(
                 }
                 if (!isActive) break
 
-                val now = clock.currentTimeMillis()
+                val now = clock.elapsedRealtimeMillis()
                 val elapsed = now - startTime - totalPausedMs
 
                 // intervalMillis == 0 would divide by zero here; unreachable because
@@ -113,7 +113,7 @@ class TimerEngineImpl(
                 // for both boundaries here.
                 val nextUiTick = now + TICK_MS
                 val sleepUntil = minOf(nextIntervalAt, nextUiTick)
-                val sleepMs = (sleepUntil - clock.currentTimeMillis()).coerceAtLeast(0L)
+                val sleepMs = (sleepUntil - clock.elapsedRealtimeMillis()).coerceAtLeast(0L)
                 if (sleepMs > 0) delay(sleepMs)
             }
         }
