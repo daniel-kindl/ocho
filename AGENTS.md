@@ -24,8 +24,8 @@ Timer. If you find those names anywhere, they are stale.
 - Diagnose: unit tests in `app/build/reports/tests/`, lint in `app/build/reports/lint-results-*.html`, detekt in `app/build/reports/detekt/`, device tests in `app/build/device-test.log` and `app/build/device-test.logcat`.
 - Oracle: `app/src/test`, `app/src/testGithub`, `app/src/androidTest`, `detekt.yml`, the `lint` block in `app/build.gradle.kts`, `website/scripts/verify.mjs`, `website/scripts/check-page.mjs`. Add new checks freely. Do not change or remove an existing expectation, skip or runner setting without the owner's decision.
 
-CI runs the full check and compiles the device tests. It does not run the device tests or
-`check:page`.
+CI on a pull request runs the unit tests and detekt, and compiles the device tests. Lint runs
+only in the release workflow. No workflow runs the device tests or `check:page`.
 
 ## Other commands
 

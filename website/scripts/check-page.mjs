@@ -36,14 +36,16 @@ const browser = spawn(chrome, ['--headless', '--remote-debugging-port=0', '--hid
 const errors = [];
 let exitCode = 1;
 
-function stop() {
+async function stop() {
   browser.kill('SIGKILL');
   server.close();
   server.closeAllConnections();
+  await sleep(200); // The helper processes of the browser write a little longer.
+  rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
 }
-const watchdog = setTimeout(() => {
+const watchdog = setTimeout(async () => {
   console.error(`- no result after ${timeLimit / 1000} s`);
-  stop();
+  await stop();
   process.exit(1);
 }, timeLimit);
 
@@ -134,9 +136,7 @@ try {
 }
 
 clearTimeout(watchdog);
-stop();
-await sleep(200);
-rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+await stop();
 if (errors.length > 0) console.error(errors.slice(0, 20).map((error) => `- ${error}`).join('\n'));
 else console.log(`The clock and the phone agree at ${sizes.length} window sizes and with slow pictures.`);
 process.exit(exitCode);

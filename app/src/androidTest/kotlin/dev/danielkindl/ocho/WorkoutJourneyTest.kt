@@ -34,9 +34,9 @@ class WorkoutJourneyTest {
     @Test
     fun customWorkout_runsEachPhaseOnTimeAndEnds() {
         composeRule.onNodeWithText("Custom").performScrollTo().performClick()
-        lower("Less: Work", until = "Work 0:05")
-        lower("Less: Rest", until = "Rest 0:05")
-        lower("Fewer sets", until = "2 sets")
+        set("Less: Work", "More: Work", until = "Work 0:05")
+        set("Less: Rest", "More: Rest", until = "Rest 0:05")
+        set("Fewer sets", "More sets", until = "2 sets")
 
         start()
         waitFor("WORK")
@@ -92,12 +92,14 @@ class WorkoutJourneyTest {
 
     private fun waitFor(text: String) = composeRule.waitUntilAtLeastOneExists(hasText(text), TIMEOUT_MILLIS)
 
-    /** The setup opens with the last values, so the number of taps is not known. */
-    private fun lower(button: String, until: String) {
+    /** The setup opens with the last values, which can be below the goal: one step up, then down to it. */
+    private fun set(less: String, more: String, until: String) {
+        composeRule.onNodeWithContentDescription(more).performClick()
+        composeRule.waitForIdle()
         val goal = hasText(until) or hasContentDescription(until)
         repeat(MAX_TAPS) {
             if (composeRule.onAllNodes(goal).fetchSemanticsNodes().isNotEmpty()) return
-            composeRule.onNodeWithContentDescription(button).performClick()
+            composeRule.onNodeWithContentDescription(less).performClick()
             composeRule.waitForIdle()
         }
         composeRule.onNode(goal).assertExists()
