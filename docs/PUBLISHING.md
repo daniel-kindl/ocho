@@ -1,7 +1,7 @@
 # Publishing Ocho
 
 This document describes the reproducible release variants and the GitHub Pages site.
-The commands below are run from the repository root with JDK 17:
+The commands below are run from the repository root with JDK 21:
 
 ```bash
 ./gradlew check
@@ -25,7 +25,8 @@ from source `a90a4d0` and declared `versionCode 16`. That release therefore used
 `versionName 3.7.1` and `versionCode 17`. Re-query the Play Console immediately
 before any future upload and raise the code if a newer artifact is already present.
 
-The 2026-12-26 release uses `versionName 3.8.0` and `versionCode 18`.
+The 2026-12-26 releases use `versionName 3.8.0` with `versionCode 18`, and `versionName 3.9.0`
+with `versionCode 19`. Google Play goes from 3.7.1 to 3.9.0.
 
 The flavor/build-type application IDs are:
 
@@ -125,8 +126,7 @@ and use resource shrinking. Mapping files are produced under
 `app/build/outputs/mapping/playRelease/` and `app/build/outputs/mapping/githubRelease/`
 and should be retained privately with crash reports as appropriate.
 
-No automatic protection, installer check, anti-tamper mechanism, or Play upload step
-is configured. Normal AAB packaging, R8, resource shrinking, AAPT2, and Play App
+No automatic protection, installer check or anti-tamper mechanism is configured. Normal AAB packaging, R8, resource shrinking, AAPT2, and Play App
 Signing are compatible build/distribution tools and do not change Ocho's license.
 
 ## GPLv3 and third-party compliance
@@ -149,31 +149,28 @@ platform-only installation dependencies.
 
 ## Google Play release (approval required)
 
-Play publishing is intentionally blocked in CI until the maintainer explicitly
-authorizes enabling it. The release workflow may build and retain the Play AAB as
-an artifact, but it does not upload anything to Google Play. The only Play upload
-path is the explicit manual `workflow_dispatch` candidate described below.
+A push, a merge or a tag never sends anything to Google Play. The release workflow only
+keeps the Play AAB as an artifact, for 14 days. Two workflows can upload, and both need a
+manual start and the approval of the maintainer in the `play-upload` environment.
 
-When Play publishing is authorized, the maintainer must first:
+**Play release** sends a published release to production:
 
-1. Configure the Play listing and Play App Signing intentionally, resolving the key
-   compatibility choice above.
-2. Complete the required store, privacy, and app-content declarations.
-3. Upload the first `bundlePlayRelease` manually, preferably to internal testing, so
-   the Play app and its initial release are established.
-4. Ensure Google Play Automatic Protection, installer checks, anti-tamper, and similar
-   restrictions remain disabled.
+1. Update `docs/play-store/release-notes.txt` and the images in `docs/play-store/`.
+2. Release the version on GitHub, and bring the release into `dev`.
+3. Start **Play release** from the `dev` branch with the version, such as `3.9.0`.
+   `completed` releases it to all users after the review by Google. `draft` leaves the
+   last step to you in Play Console.
+4. Approve the waiting job.
 
-While production access is pending, run **Dev CI** manually from the `dev` branch
-in the GitHub Actions UI and enter the exact API track name of the Closed-testing
-track. This is the only workflow that can upload to Play, and it requires that
-explicit manual dispatch. It uploads a completed Closed-testing candidate and
-retains the matching APK as a GitHub Actions artifact; it does not publish to the
-production track.
+It uploads the AAB that the release workflow built for the tag, with the release notes and
+the store images of that tag, for the default language (`tools/play-release.mjs`). It is one
+edit, so a failure before the last request changes nothing in the store. If the job says that
+the commit gave no clear answer, look in Play Console before you start it again. Keep Google Play Automatic Protection, installer checks,
+anti-tamper and similar restrictions disabled.
 
-After production access is granted, promote the tested Closed-testing release to
-Production in Play Console. A future production-upload workflow must be enabled
-explicitly before CI can upload a production draft.
+**Dev CI**, started from the `dev` branch with the exact API track name of the
+Closed-testing track, uploads a test candidate and keeps the
+matching APK as a GitHub Actions artifact.
 
 ## GitHub Releases
 
@@ -212,8 +209,8 @@ deploys `website/dist/` after every push to `main`. The Android release workflow
 not deploy the website. In
 repository settings, the maintainer must enable Pages with **Source: GitHub Actions**
 if it is not already enabled. The workflow cannot change that repository setting.
-The Google Play CTA intentionally remains “Google Play coming soon” until a real
-listing URL exists.
+The website shows screens of the app, so a website change that shows a new feature goes
+to `main` with the release of that feature.
 
 Before treating the website as production-ready, perform the deployed-site check in
 [docs/WEBSITE_DEPLOYMENT.md](WEBSITE_DEPLOYMENT.md). A clean request on 2026-08-29

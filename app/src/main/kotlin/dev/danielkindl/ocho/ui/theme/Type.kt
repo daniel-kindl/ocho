@@ -1,9 +1,11 @@
 package dev.danielkindl.ocho.ui.theme
 
+import androidx.annotation.FontRes
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -18,6 +20,16 @@ import dev.danielkindl.ocho.R
  */
 private const val TABULAR_FIGURES = "tnum"
 
+/**
+ * One weight of a bundled variable font.
+ *
+ * The weight axis has to be set by hand. `Font(resId, weight)` alone only says which
+ * weight the file stands for, and the file then draws its default instance: Light, for
+ * Space Grotesk.
+ */
+private fun variableFont(@FontRes resId: Int, weight: FontWeight): Font =
+    Font(resId, weight, variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)))
+
 /*
  * Three typefaces, each with one job. The split is what lets a glance at the
  * session screen separate the number that matters from everything around it.
@@ -25,11 +37,12 @@ private const val TABULAR_FIGURES = "tnum"
 
 /**
  * Reserved for the single biggest display element on a screen — the active-session
- * countdown numeral and the wordmark. Always weight 700; only one use per screen,
+ * countdown numeral and the wordmark, in weight 700; only one use per screen,
  * or it stops signalling primacy.
  */
 val SpaceGroteskFamily = FontFamily(
-    Font(R.font.space_grotesk, FontWeight.Bold),
+    variableFont(R.font.space_grotesk, FontWeight.SemiBold),
+    variableFont(R.font.space_grotesk, FontWeight.Bold),
 )
 
 /**
@@ -40,15 +53,15 @@ val SpaceGroteskFamily = FontFamily(
  * tick — a proportional font makes a running counter visibly jitter.
  */
 val JetBrainsMonoFamily = FontFamily(
-    Font(R.font.jetbrains_mono, FontWeight.Normal),
-    Font(R.font.jetbrains_mono, FontWeight.Medium),
+    variableFont(R.font.jetbrains_mono, FontWeight.Normal),
+    variableFont(R.font.jetbrains_mono, FontWeight.Medium),
 )
 
 /** General UI text: buttons, body copy, headings. */
 val IbmPlexSansFamily = FontFamily(
-    Font(R.font.ibm_plex_sans, FontWeight.Normal),
-    Font(R.font.ibm_plex_sans, FontWeight.Medium),
-    Font(R.font.ibm_plex_sans, FontWeight.SemiBold),
+    variableFont(R.font.ibm_plex_sans, FontWeight.Normal),
+    variableFont(R.font.ibm_plex_sans, FontWeight.Medium),
+    variableFont(R.font.ibm_plex_sans, FontWeight.SemiBold),
 )
 
 /**
@@ -65,7 +78,8 @@ val IbmPlexSansFamily = FontFamily(
  * the system.
  */
 val OchoTypography = Typography(
-    // The clock face. Never below 48sp on any screen size.
+    // The clock face. The reference size: PhaseClock scales it to the space there is,
+    // and never below 48sp.
     displayLarge = TextStyle(
         fontFamily = SpaceGroteskFamily,
         fontWeight = FontWeight.Bold,
@@ -172,11 +186,11 @@ val OchoTypography = Typography(
         fontSize = 12.sp,
         lineHeight = 16.sp,
     ),
-    // Uppercase eyebrows and phase labels.
+    // Uppercase eyebrows, at the 12sp floor.
     labelSmall = TextStyle(
         fontFamily = JetBrainsMonoFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 11.sp,
+        fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.08.em,
     ),

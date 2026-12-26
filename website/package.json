@@ -6,10 +6,12 @@
     "dev": "astro dev",
     "build": "astro build",
     "verify": "node scripts/verify.mjs",
+    "check:page": "node scripts/check-page.mjs",
+    "images": "node scripts/render-images.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
-    "astro": "7.4.7"
+    "astro": "7.5.3"
   },
   "overrides": {
     "svgo": {

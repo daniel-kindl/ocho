@@ -1,0 +1,64 @@
+/** Runs play-release.mjs against a local server in place of Google Play. */
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createVerify, generateKeyPairSync } from 'node:crypto';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
+import { join } from 'node:path';
+
+const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+
+async function release({ failAt, dropAt, status = 'completed' } = {}) {
+  const requests = [];
+  const server = createServer(async (request, response) => {
+    const body = Buffer.concat(await request.toArray()).toString();
+    if (request.url === '/token') {
+      const [header, claim, signature] = new URLSearchParams(body).get('assertion').split('.');
+      assert(createVerify('RSA-SHA256').update(`${header}.${claim}`).verify(publicKey, signature, 'base64url'));
+      return response.end('{"access_token":"test"}');
+    }
+    const name = `${request.method} ${request.url.replace(/^.*\/edits/, '').replace('?uploadType=media', '')}`;
+    requests.push({ name, body });
+    if (name === dropAt) return request.socket.destroy();
+    if (name === failAt) return response.writeHead(403).end('{}');
+    return response.end('{"id":"E","defaultLanguage":"en-US","versionCode":19}');
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const host = `http://127.0.0.1:${server.address().port}`;
+  const account = { client_email: 'test@example.invalid', token_uri: `${host}/token`, private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) };
+  const child = spawn(process.execPath, [join(import.meta.dirname, 'play-release.mjs'), import.meta.filename, '3.9.0', status], {
+    env: { ...process.env, PLAY_API: host, PLAY_SERVICE_ACCOUNT_JSON: JSON.stringify(account) },
+    stdio: ['ignore', 'ignore', 'pipe'],
+  });
+  const output = child.stderr.toArray();
+  const [exitCode] = await once(child, 'exit');
+  server.close();
+  return { exitCode, output: Buffer.concat(await output).toString(), requests, names: requests.map(({ name }) => name) };
+}
+
+const [sent, failed, refused, dropped, draft, invalid] = await Promise.all([
+  release(),
+  release({ failAt: 'POST /E/listings/en-US/tenInchScreenshots' }),
+  release({ failAt: 'POST /E:commit' }),
+  release({ dropAt: 'POST /E:commit' }),
+  release({ status: 'draft' }),
+  release({ status: 'all' }),
+]);
+
+assert.equal(sent.exitCode, 0);
+assert.deepEqual(sent.names.slice(-2), ['POST /E:validate', 'POST /E:commit']);
+assert.equal(sent.names.filter((name) => name === 'POST /E/listings/en-US/phoneScreenshots').length, 6);
+const [production] = JSON.parse(sent.requests.find(({ name }) => name === 'PUT /E/tracks/production').body).releases;
+assert.deepEqual([production.name, production.versionCodes, production.status], ['3.9.0', ['19'], 'completed']);
+
+assert.equal(failed.exitCode, 1);
+assert(!failed.names.includes('POST /E:commit'), 'a failed upload must not reach the store');
+assert.equal(failed.names.at(-1), 'DELETE /E');
+
+assert.deepEqual([refused.exitCode, refused.output.includes('look in Play Console')], [1, false]);
+assert.deepEqual([dropped.exitCode, dropped.output.includes('look in Play Console')], [1, true]);
+
+assert.equal(JSON.parse(draft.requests.find(({ name }) => name === 'PUT /E/tracks/production').body).releases[0].status, 'draft');
+assert.deepEqual([invalid.exitCode, invalid.names], [1, []]);
+console.log('The Play release sends one complete edit, or nothing.');

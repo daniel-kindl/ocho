@@ -18,7 +18,7 @@ import org.junit.Test
  * Ported from `PresetRepositoryImplTest` and `TabataPresetRepositoryImplTest`.
  *
  * The invariant that survived the merge of the two stores is "save, then read back
- * identical durations", so that is what these assert. The mode filter and the
+ * identical durations", so that is what these assert. The
  * round trip across all four modes are new behaviour and tested separately below.
  */
 class WorkoutPresetRepositoryImplTest {
@@ -28,6 +28,9 @@ class WorkoutPresetRepositoryImplTest {
         dataStore: DataStore<Preferences> = FakeDataStore(),
         builtIn: List<WorkoutPreset> = emptyList(),
     ) = WorkoutPresetRepositoryImpl(dataStore, BuiltInPresets(builtIn))
+
+    private suspend fun WorkoutPresetRepositoryImpl.presets(mode: WorkoutMode) =
+        getPresets().first().filter { it.mode == mode }
 
     private fun emomPreset(id: String, name: String = "test") = WorkoutPreset(
         id = id,
@@ -42,7 +45,7 @@ class WorkoutPresetRepositoryImplTest {
     @Test
     fun `getPresets returns empty list when nothing has been saved`() = runTest {
         val repository = repository()
-        assertTrue(repository.getPresets(WorkoutMode.EMOM).first().isEmpty())
+        assertTrue(repository.presets(WorkoutMode.EMOM).isEmpty())
     }
 
     @Test
@@ -52,7 +55,7 @@ class WorkoutPresetRepositoryImplTest {
 
         repository.savePreset(saved)
 
-        assertEquals(listOf(saved), repository.getPresets(WorkoutMode.EMOM).first())
+        assertEquals(listOf(saved), repository.presets(WorkoutMode.EMOM))
     }
 
     @Test
@@ -62,7 +65,7 @@ class WorkoutPresetRepositoryImplTest {
 
         repository.savePreset(saved)
 
-        assertEquals(listOf(saved), repository.getPresets(WorkoutMode.EMOM).first())
+        assertEquals(listOf(saved), repository.presets(WorkoutMode.EMOM))
     }
 
     @Test
@@ -71,7 +74,7 @@ class WorkoutPresetRepositoryImplTest {
         repository.savePreset(emomPreset("1", "Original"))
         repository.savePreset(emomPreset("1", "Updated"))
 
-        val presets = repository.getPresets(WorkoutMode.EMOM).first()
+        val presets = repository.presets(WorkoutMode.EMOM)
 
         assertEquals(1, presets.size)
         assertEquals("Updated", presets.first().name)
@@ -85,7 +88,7 @@ class WorkoutPresetRepositoryImplTest {
 
         repository.deletePreset("1")
 
-        assertEquals(listOf("2"), repository.getPresets(WorkoutMode.EMOM).first().map { it.id })
+        assertEquals(listOf("2"), repository.presets(WorkoutMode.EMOM).map { it.id })
     }
 
     @Test
@@ -97,7 +100,7 @@ class WorkoutPresetRepositoryImplTest {
 
         assertEquals(
             listOf("1", "2", "3"),
-            repository.getPresets(WorkoutMode.EMOM).first().map { it.id },
+            repository.presets(WorkoutMode.EMOM).map { it.id },
         )
     }
 
@@ -107,7 +110,7 @@ class WorkoutPresetRepositoryImplTest {
         dataStore.edit { it[stringPreferencesKey("workout_presets")] = "not valid json" }
         val repository = repository(dataStore)
 
-        assertTrue(repository.getPresets(WorkoutMode.EMOM).first().isEmpty())
+        assertTrue(repository.presets(WorkoutMode.EMOM).isEmpty())
     }
 
     @Test
@@ -134,19 +137,8 @@ class WorkoutPresetRepositoryImplTest {
         presets.forEach { repository.savePreset(it) }
 
         presets.forEach { saved ->
-            assertEquals(listOf(saved), repository.getPresets(saved.mode).first())
+            assertEquals(listOf(saved), repository.presets(saved.mode))
         }
-    }
-
-    @Test
-    fun `getPresets never leaks another mode's configuration`() = runTest {
-        // The reason filtering lives in the repository rather than the caller: a setup
-        // screen must not be able to offer a preset it has no pickers for.
-        val repository = repository()
-        repository.savePreset(emomPreset("1"))
-
-        assertTrue(repository.getPresets(WorkoutMode.TABATA).first().isEmpty())
-        assertTrue(repository.getPresets(WorkoutMode.AMRAP).first().isEmpty())
     }
 
     @Test
@@ -163,7 +155,7 @@ class WorkoutPresetRepositoryImplTest {
             it[stringPreferencesKey("workout_presets")] = stored.dropLast(1) + ",$unknown]"
         }
 
-        assertEquals(listOf("1"), repository.getPresets(WorkoutMode.EMOM).first().map { it.id })
+        assertEquals(listOf("1"), repository.presets(WorkoutMode.EMOM).map { it.id })
     }
 
     // ──────────────────────────────────────────────────────────────────────
@@ -177,7 +169,7 @@ class WorkoutPresetRepositoryImplTest {
         val dataStore = FakeDataStore()
         val repository = repository(dataStore, DEVICE_CHECK_PRESETS)
 
-        val emom = repository.getPresets(WorkoutMode.EMOM).first()
+        val emom = repository.presets(WorkoutMode.EMOM)
 
         assertTrue("Built-ins must be offered", emom.isNotEmpty())
         assertTrue("Every one of them is marked built-in", emom.all { it.builtIn })
@@ -194,22 +186,10 @@ class WorkoutPresetRepositoryImplTest {
         repository.savePreset(emomPreset("mine-1"))
         repository.savePreset(emomPreset("mine-2"))
 
-        val ids = repository.getPresets(WorkoutMode.EMOM).first().map { it.id }
+        val ids = repository.presets(WorkoutMode.EMOM).map { it.id }
         val builtInIds = DEVICE_CHECK_PRESETS.filter { it.mode == WorkoutMode.EMOM }.map { it.id }
 
         assertEquals(builtInIds + listOf("mine-1", "mine-2"), ids)
-    }
-
-    @Test
-    fun `built-in presets obey the mode filter like any other`() = runTest {
-        val repository = repository(builtIn = DEVICE_CHECK_PRESETS)
-
-        WorkoutMode.entries.forEach { mode ->
-            assertTrue(
-                "A $mode screen must see only $mode presets",
-                repository.getPresets(mode).first().all { it.mode == mode },
-            )
-        }
     }
 
     @Test
@@ -224,7 +204,7 @@ class WorkoutPresetRepositoryImplTest {
 
         assertTrue(
             "A built-in survives a delete of its id",
-            repository.getPresets(WorkoutMode.EMOM).first().any { it.id == target.id },
+            repository.presets(WorkoutMode.EMOM).any { it.id == target.id },
         )
     }
 
@@ -235,7 +215,7 @@ class WorkoutPresetRepositoryImplTest {
         val repository = repository()
         repository.savePreset(emomPreset("mine"))
 
-        assertEquals(listOf("mine"), repository.getPresets(WorkoutMode.EMOM).first().map { it.id })
-        assertTrue(repository.getPresets(WorkoutMode.AMRAP).first().isEmpty())
+        assertEquals(listOf("mine"), repository.presets(WorkoutMode.EMOM).map { it.id })
+        assertTrue(repository.presets(WorkoutMode.AMRAP).isEmpty())
     }
 }

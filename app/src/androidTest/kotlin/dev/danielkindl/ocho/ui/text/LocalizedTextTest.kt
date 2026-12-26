@@ -1,68 +1,59 @@
 package dev.danielkindl.ocho.ui.text
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import dev.danielkindl.ocho.domain.model.WorkoutMode
-import dev.danielkindl.ocho.domain.model.WorkoutPreset
-import dev.danielkindl.ocho.ui.setup.DurationValue
 import dev.danielkindl.ocho.ui.setup.WorkoutSetupUiState
 import dev.danielkindl.ocho.ui.theme.OchoTheme
 import org.junit.Rule
 import org.junit.Test
 
-/** Pins the English resource contract used by the setup and preset summaries. */
+/** Pins the English names and summaries of workouts. */
 class LocalizedTextTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    @Test
-    fun duration_and_pattern_text_are_resolved_from_resources() {
-        val state = WorkoutSetupUiState(
-            mode = WorkoutMode.TABATA,
-            totalMinutes = 4,
-            workSeconds = 20,
-            restSeconds = 10,
-        )
-
-        composeRule.setContent {
-            OchoTheme {
-                Text(state.patternText())
-            }
-        }
-
-        composeRule.onNodeWithText("8 × (20s work / 10s rest)").assertExists()
-    }
+    private val classic = WorkoutSetupUiState(
+        mode = WorkoutMode.TABATA,
+        totalMinutes = 4,
+        workSeconds = 20,
+        restSeconds = 10,
+    )
 
     @Test
-    fun generated_preset_name_and_saved_summary_are_resolved_from_resources() {
-        val state = WorkoutSetupUiState(
-            mode = WorkoutMode.EMOM,
-            totalMinutes = 20,
-            totalSeconds = 30,
-            intervalMinutes = 1,
-            intervalSeconds = 5,
-        )
-        val preset = WorkoutPreset(
-            id = "emom",
-            name = "Morning",
-            mode = WorkoutMode.EMOM,
-            totalMinutes = 20,
-            totalSeconds = 30,
-            intervalMinutes = 1,
-            intervalSeconds = 5,
-        )
+    fun names() = assertTexts(
+        "Tabata 20/10" to { classic.nameText() },
+        "Tabata 1:20/0:10" to { classic.copy(workMinutes = 1).nameText() },
+        "EMOM 1:05" to {
+            WorkoutSetupUiState(WorkoutMode.EMOM, intervalMinutes = 1, intervalSeconds = 5).nameText()
+        },
+        "AMRAP 12:00" to { WorkoutSetupUiState(WorkoutMode.AMRAP, totalMinutes = 12).nameText() },
+        "Custom 0:20" to {
+            WorkoutSetupUiState(WorkoutMode.CUSTOM, workSeconds = 20, restSeconds = 0).nameText()
+        },
+    )
 
+    @Test
+    fun summaries_and_lengths() = assertTexts(
+        "8 × 0:20/0:10 · 4:00" to { classic.summaryText() },
+        "20 × 1:00 · 20:00" to { WorkoutSetupUiState(WorkoutMode.EMOM).summaryText() },
+        "AMRAP · 12:00" to { WorkoutSetupUiState(WorkoutMode.AMRAP, totalMinutes = 12).summaryText() },
+        "3 × 0:45/0:15 · 2:45" to {
+            WorkoutSetupUiState(WorkoutMode.CUSTOM, setCount = 3, workSeconds = 45, restSeconds = 15).summaryText()
+        },
+        "8 rounds · 4:00" to { classic.lengthText() },
+        "1 set · 0:45" to { WorkoutSetupUiState(WorkoutMode.CUSTOM, setCount = 1).lengthText() },
+    )
+
+    private fun assertTexts(vararg cases: Pair<String, @Composable () -> String>) {
         composeRule.setContent {
             OchoTheme {
-                Text(state.defaultPresetNameText())
-                Text(preset.summaryText())
-                Text(durationText(DurationValue(1, 5)))
+                Column { cases.forEach { (_, text) -> Text(text()) } }
             }
         }
-
-        composeRule.onNodeWithText("20min 30s / 1min 5s").assertExists()
-        composeRule.onNodeWithText("20min 30s total · every 1min 5s").assertExists()
-        composeRule.onNodeWithText("1min 5s").assertExists()
+        cases.forEach { (expected, _) -> composeRule.onNodeWithText(expected).assertExists() }
     }
 }

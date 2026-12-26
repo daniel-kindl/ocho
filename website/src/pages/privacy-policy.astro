@@ -14,9 +14,8 @@ const installPermission = 'REQUEST_INSTALL_PACKAGES';
   type="article"
 >
     <section class="policy-section" aria-labelledby="policy-title">
-      <div class="page policy-layout">
+      <div class="policy-layout">
         <div class="policy-intro">
-          <p class="eyebrow"><span>{copy.privacy.eyebrow}</span><span>{copy.privacy.category}</span></p>
           <h1 id="policy-title">{copy.privacy.title}</h1>
           <p class="policy-lede">{copy.privacy.lede}</p>
           <div class="policy-intro-meta">
@@ -34,10 +33,10 @@ const installPermission = 'REQUEST_INSTALL_PACKAGES';
             </div>
           </div>
 
-          <h2><span>{copy.privacy.sections[0].number}</span><span class="policy-heading">{copy.privacy.sections[0].title}</span></h2>
+          <h2>{copy.privacy.sections[0].title}</h2>
           {copy.privacy.sections[0].paragraphs.map((paragraph) => <p>{paragraph}</p>)}
 
-          <h2><span>{copy.privacy.sections[1].number}</span><span class="policy-heading">{copy.privacy.sections[1].title}</span></h2>
+          <h2>{copy.privacy.sections[1].title}</h2>
           {copy.privacy.sections[1].paragraphs.map((paragraph) =>
             paragraph.includes(installPermission) ? (
               <p>{paragraph.split(installPermission)[0]}<code>{installPermission}</code>{paragraph.split(installPermission)[1]}</p>
@@ -46,10 +45,10 @@ const installPermission = 'REQUEST_INSTALL_PACKAGES';
             )
           )}
 
-          <h2><span>{copy.privacy.sections[2].number}</span><span class="policy-heading">{copy.privacy.sections[2].title}</span></h2>
+          <h2>{copy.privacy.sections[2].title}</h2>
           <p>{copy.privacy.licenseLead} <a href="https://github.com/daniel-kindl/ocho/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">{copy.privacy.gplLicense}</a> {copy.privacy.licenseJoin} <a href="https://github.com/daniel-kindl/ocho/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener noreferrer">{copy.privacy.thirdPartyNotices}</a>.</p>
 
-          <h2><span>{copy.privacy.sections[3].number}</span><span class="policy-heading">{copy.privacy.sections[3].title}</span></h2>
+          <h2>{copy.privacy.sections[3].title}</h2>
           <p>{copy.privacy.contactLead} <a href="mailto:support@daniel-kindl.dev">{copy.privacy.email}</a> {copy.privacy.contactJoin} <a href="https://github.com/daniel-kindl/ocho/issues" target="_blank" rel="noopener noreferrer">{copy.privacy.issueTracker}</a>.</p>
 
           <p class="policy-source"><a href="https://github.com/daniel-kindl/ocho/blob/main/docs/PRIVACY_POLICY.md" target="_blank" rel="noopener noreferrer">{copy.privacy.source} <span aria-hidden="true">↗</span></a></p>

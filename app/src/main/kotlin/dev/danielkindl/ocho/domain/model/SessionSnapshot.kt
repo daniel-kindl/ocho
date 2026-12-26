@@ -23,6 +23,8 @@ import dev.danielkindl.ocho.core.format.sessionProgress
  * @property totalDurationMillis the configured workout length.
  * @property currentRound 1-indexed round in progress.
  * @property totalRounds rounds this workout will run.
+ * @property countedRounds rounds the athlete has counted by hand. Only an AMRAP offers
+ *   that, since only there the plan does not know them.
  * @property countdownSecondsRemaining seconds left in the pre-start countdown.
  *   Meaningful only while [status] is [SessionStatus.CountingDown].
  */
@@ -35,6 +37,7 @@ data class SessionSnapshot(
     val totalDurationMillis: Long = 0L,
     val currentRound: Int = 1,
     val totalRounds: Int = 0,
+    val countedRounds: Int = 0,
     val countdownSecondsRemaining: Int = PREPARE_COUNTDOWN_SECONDS,
 ) {
     /** Overall completion from 0f to 1f, for progress indicators. */

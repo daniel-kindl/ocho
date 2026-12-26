@@ -1,0 +1,63 @@
+name: Play release
+
+permissions: {}
+
+# Sends a published release to the production track of Google Play, with the store images.
+# It takes the bundle that release.yml built and signed for the tag, so Google Play gets the
+# same build. Only the maintainer starts it, and the environment asks for an approval before
+# the job can read the Google Play key.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Released version, such as 3.9.0'
+        required: true
+        type: string
+      status:
+        description: 'completed: to all users after the review by Google. draft: wait in Play Console'
+        required: true
+        type: choice
+        options: [completed, draft]
+
+concurrency:
+  group: play-release
+
+jobs:
+  upload:
+    name: Send to Google Play
+    runs-on: ubuntu-latest
+    environment:
+      name: play-upload
+    permissions:
+      contents: read
+      actions: read
+
+    steps:
+      # The tag, not the branch: the notes and the images must belong to the same release.
+      - name: Checkout the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: refs/tags/v${{ inputs.version }}
+          persist-credentials: false
+
+      - name: Download the bundle of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          run=$(gh run list --workflow release.yml --branch "v$VERSION" --commit "$(git rev-parse HEAD)" \
+            --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          [[ -n "$run" ]] || { echo "::error::No successful release run for v$VERSION"; exit 1; }
+          gh run download "$run" --name play-release-bundle --dir "$RUNNER_TEMP/bundle"
+          sha256sum "$RUNNER_TEMP/bundle/app-play-release.aab"
+
+      - name: Test the upload against a local server
+        run: node tools/test-play-release.mjs
+
+      - name: Upload the bundle, the notes and the images
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          VERSION: ${{ inputs.version }}
+          STATUS: ${{ inputs.status }}
+        run: node tools/play-release.mjs "$RUNNER_TEMP/bundle/app-play-release.aab" "$VERSION" "$STATUS"

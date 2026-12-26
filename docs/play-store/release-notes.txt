@@ -1,0 +1,8 @@
+• Start your last workout or a preset with one tap.
+• Set work and rest on large, coloured numbers: tap, drag or type.
+• The workout screen shows the whole workout and what comes next.
+• Count your AMRAP rounds with one large button.
+• Open a preset to change it.
+• Larger clock and text, and better contrast.
+• Fixed: Ocho closed when you saved a Custom preset.
+• Many fixes for the timer, rotation and notifications.

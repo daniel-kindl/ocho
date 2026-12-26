@@ -108,7 +108,12 @@ class SessionController internal constructor(
         sessionJob = scope.launch {
             runPrepareCountdown()
 
-            launch { newEngine.snapshots.collect { snapshot -> _snapshot.value = snapshot } }
+            // The engine knows nothing of the hand count, so it is carried over here.
+            launch {
+                newEngine.snapshots.collect { snapshot ->
+                    _snapshot.update { snapshot.copy(countedRounds = it?.countedRounds ?: 0) }
+                }
+            }
 
             // onSubscription guarantees this collector is registered before the
             // engine starts. Cues have no replay, so starting first would lose the
@@ -127,6 +132,22 @@ class SessionController internal constructor(
     /** Resumes a paused workout without losing interval alignment. */
     fun resume() {
         engine?.resume()
+    }
+
+    /**
+     * Counts one more round, in a workout whose rounds only the athlete knows.
+     *
+     * Kept here rather than on the screen, so the count outlives the screen as the
+     * workout does.
+     */
+    fun countRound() {
+        _snapshot.update { snapshot ->
+            if (snapshot?.status == SessionStatus.Running) {
+                snapshot.copy(countedRounds = snapshot.countedRounds + 1)
+            } else {
+                snapshot
+            }
+        }
     }
 
     /**

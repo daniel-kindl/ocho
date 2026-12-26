@@ -39,8 +39,8 @@ android {
         applicationId = "dev.danielkindl.ocho"
         minSdk = 26
         targetSdk = 36
-        versionCode = 18
-        versionName = "3.8.0"
+        versionCode = 19
+        versionName = "3.9.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
 
@@ -187,6 +187,9 @@ dependencies {
 
     implementation(libs.hilt.android)
     kapt(libs.hilt.compiler)
+    // Hilt reads class metadata with kotlin-metadata-jvm, which accepts metadata up to one
+    // Kotlin minor ahead of itself. Track Kotlin here until Hilt's own version catches up.
+    kapt(libs.kotlin.metadata.jvm)
     implementation(libs.hilt.navigation.compose)
 
     implementation(libs.compose.material.icons.extended)
@@ -246,7 +249,7 @@ kover {
                 annotatedBy("androidx.compose.runtime.Composable")
 
                 // Thin by design: view models wire flows together and hold no logic of
-                // their own. Documented in CLAUDE.md as deliberately untested.
+                // their own. Documented in AGENTS.md as deliberately untested.
                 classes("*ViewModel")
 
                 // Colour and type tokens. Declarations, nothing to execute.

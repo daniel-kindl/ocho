@@ -1,19 +1,18 @@
 ---
 import { withBase } from '../utils/paths';
 import { siteCopy as copy } from '../i18n';
+import { repositoryUrl } from '../site-config';
 
 interface Props {
   currentPage?: 'home' | 'privacy';
 }
 
 const { currentPage = 'home' } = Astro.props;
-const privacyHref = withBase('privacy-policy.html');
 ---
 
-<footer>
-  <div class="page footer-inner">
-    <span class="footer-wordmark">och<span>o</span></span>
-    <span>{copy.footer.tag}</span>
-    <div class="footer-links"><a href="https://github.com/daniel-kindl/ocho" target="_blank" rel="noopener noreferrer">{copy.footer.source}</a><a href={privacyHref} aria-current={currentPage === 'privacy' ? 'page' : undefined}>{copy.footer.privacy}</a><a href="https://github.com/daniel-kindl/ocho/issues" target="_blank" rel="noopener noreferrer">{copy.footer.support}</a></div>
-  </div>
+<footer class="site-footer">
+  <span class="wordmark">och<span>o</span></span>
+  <a href={repositoryUrl} target="_blank" rel="noopener noreferrer">{copy.footer.source}</a>
+  <a href={withBase('privacy-policy.html')} aria-current={currentPage === 'privacy' ? 'page' : undefined}>{copy.footer.privacy}</a>
+  <a href={`${repositoryUrl}/issues`} target="_blank" rel="noopener noreferrer">{copy.footer.support}</a>
 </footer>

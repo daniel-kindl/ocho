@@ -9,55 +9,21 @@ import dev.danielkindl.ocho.domain.model.WorkoutMode
 import dev.danielkindl.ocho.domain.model.WorkoutPreset
 import dev.danielkindl.ocho.domain.model.limitPresetName
 import dev.danielkindl.ocho.domain.model.minutesSecondsToMillis
+import dev.danielkindl.ocho.domain.model.runningMillis
 import dev.danielkindl.ocho.domain.model.toPlan
+import kotlin.math.abs
 
-/** A duration value kept separate from its localized display text. */
-data class DurationValue(
-    /** Minutes component. */
-    val minutes: Int,
-    /** Seconds component. */
-    val seconds: Int,
-)
+/** A duration the setup screen shows as a plate of its own. */
+enum class SetupField {
+    /** The effort: the work phase, the interval of an EMOM, or the whole AMRAP. */
+    WORK,
 
-/** Structured setup information that the UI can render in the current locale. */
-sealed interface WorkoutPattern {
-    /** EMOM interval and calculated round count. */
-    data class Emom(
-        /** Number of intervals in the workout. */
-        val rounds: Int,
-        /** Length of each interval. */
-        val interval: DurationValue,
-    ) : WorkoutPattern
-
-    /** Tabata work/rest cycle and calculated round count. */
-    data class Tabata(
-        /** Number of work phases in the workout. */
-        val rounds: Int,
-        /** Length of the work phase. */
-        val work: DurationValue,
-        /** Length of the rest phase. */
-        val rest: DurationValue,
-    ) : WorkoutPattern
-
-    /** AMRAP total duration. */
-    data class Amrap(
-        /** Total workout duration. */
-        val total: DurationValue,
-    ) : WorkoutPattern
-
-    /** Custom work/rest sets. A zero rest value means no rest is configured. */
-    data class Custom(
-        /** Number of work sets. */
-        val sets: Int,
-        /** Length of each work phase. */
-        val work: DurationValue,
-        /** Length of each rest phase. */
-        val rest: DurationValue,
-    ) : WorkoutPattern
+    /** The rest phase of a Tabata or a Custom Timer. */
+    REST,
 }
 
 /**
- * Picker state for every workout mode.
+ * What the setup screen is set to, for every workout mode.
  *
  * Replaces the separate EMOM and Tabata setup states. All duration fields exist on
  * one type and each mode reads the subset it needs, which is what lets one screen
@@ -142,27 +108,86 @@ data class WorkoutSetupUiState(
     val roundCount: Int
         get() = if (isValid) toRequest().toPlan().totalRounds else 0
 
-    /** Structured summary for the run timeline; wording is resolved by the UI. */
-    val pattern: WorkoutPattern
+    /** How long the workout really runs. A Tabata can overrun its stored total. */
+    val runningMillis: Long
+        get() = if (isValid) toRequest().toPlan().runningMillis else 0L
+
+    /** The plates of this mode, in running order. */
+    val fields: List<SetupField>
         get() = when (mode) {
-            WorkoutMode.EMOM -> WorkoutPattern.Emom(
-                rounds = roundCount,
-                interval = DurationValue(intervalMinutes, intervalSeconds),
-            )
-            WorkoutMode.TABATA -> WorkoutPattern.Tabata(
-                rounds = roundCount,
-                work = DurationValue(workMinutes, workSeconds),
-                rest = DurationValue(restMinutes, restSeconds),
-            )
-            WorkoutMode.AMRAP -> WorkoutPattern.Amrap(
-                total = DurationValue(totalMinutes, totalSeconds),
-            )
-            WorkoutMode.CUSTOM -> WorkoutPattern.Custom(
-                sets = setCount,
-                work = DurationValue(workMinutes, workSeconds),
-                rest = DurationValue(restMinutes, restSeconds),
-            )
+            WorkoutMode.EMOM, WorkoutMode.AMRAP -> listOf(SetupField.WORK)
+            WorkoutMode.TABATA, WorkoutMode.CUSTOM -> listOf(SetupField.WORK, SetupField.REST)
         }
+
+    /** The seconds [field] is set to. */
+    fun secondsOf(field: SetupField): Int = when {
+        field == SetupField.REST -> restMinutes * SECONDS_PER_MINUTE + restSeconds
+        mode == WorkoutMode.EMOM -> intervalMinutes * SECONDS_PER_MINUTE + intervalSeconds
+        mode == WorkoutMode.AMRAP -> totalMinutes * SECONDS_PER_MINUTE + totalSeconds
+        else -> workMinutes * SECONDS_PER_MINUTE + workSeconds
+    }
+
+    /**
+     * Sets [field] to [seconds] and keeps the number of rounds.
+     *
+     * Only a Custom Timer can go without rest, so everything else is at least a second.
+     */
+    fun withSeconds(field: SetupField, seconds: Int): WorkoutSetupUiState {
+        val value = seconds.coerceIn(if (canBeZero(field)) 0 else 1, MAX_FIELD_SECONDS)
+        if (value == secondsOf(field)) return this
+        val minutes = value / SECONDS_PER_MINUTE
+        val rest = value % SECONDS_PER_MINUTE
+        val changed = when {
+            field == SetupField.REST -> copy(restMinutes = minutes, restSeconds = rest)
+            mode == WorkoutMode.EMOM -> copy(intervalMinutes = minutes, intervalSeconds = rest)
+            mode == WorkoutMode.AMRAP -> copy(totalMinutes = minutes, totalSeconds = rest)
+            else -> copy(workMinutes = minutes, workSeconds = rest)
+        }
+        return changed.withTotalOf(roundCount.coerceAtLeast(1))
+    }
+
+    /**
+     * Moves [field] by [steps], up or down.
+     *
+     * Steps are 5 seconds below two minutes, 15 below five and 30 above, and land on
+     * their multiples. A long duration is then a few taps away, and a value typed in
+     * exactly is back on the grid after one.
+     */
+    fun stepped(field: SetupField, steps: Int): WorkoutSetupUiState {
+        val current = secondsOf(field)
+        var value = current
+        repeat(abs(steps)) { value = if (steps > 0) stepUp(value) else stepDown(value) }
+        // A shorter value typed in exactly stays: going down must never make it longer.
+        val floor = if (canBeZero(field)) 0 else minOf(current, SMALL_STEP)
+        return withSeconds(field, value.coerceAtLeast(floor))
+    }
+
+    /**
+     * Sets the rounds, or the sets of a Custom Timer.
+     *
+     * The total stays what is stored, so a preset with a partial last round keeps it until
+     * the rounds or the durations change.
+     */
+    fun withRounds(rounds: Int): WorkoutSetupUiState {
+        // A preset from before rounds could be set may have more, and keeps them.
+        val count = rounds.coerceIn(1, maxOf(MAX_ROUNDS, roundCount))
+        return if (count == roundCount) this else withTotalOf(count)
+    }
+
+    /** Stores the total that [rounds] take at the current durations. */
+    private fun withTotalOf(rounds: Int): WorkoutSetupUiState {
+        val cycle = when (mode) {
+            WorkoutMode.AMRAP -> return this
+            WorkoutMode.CUSTOM -> return copy(setCount = rounds)
+            WorkoutMode.EMOM -> secondsOf(SetupField.WORK)
+            WorkoutMode.TABATA -> secondsOf(SetupField.WORK) + secondsOf(SetupField.REST)
+        }
+        val total = rounds * cycle
+        return copy(totalMinutes = total / SECONDS_PER_MINUTE, totalSeconds = total % SECONDS_PER_MINUTE)
+    }
+
+    private fun canBeZero(field: SetupField): Boolean =
+        mode == WorkoutMode.CUSTOM && field == SetupField.REST
 
     /**
      * Converts these picker values into the request the engines consume.
@@ -204,7 +229,7 @@ data class WorkoutSetupUiState(
         totalMinutes = preset.totalMinutes,
         totalSeconds = preset.totalSeconds,
         setCount = if (mode == WorkoutMode.CUSTOM) {
-            preset.setCount.coerceIn(1, 99)
+            preset.setCount.coerceIn(1, MAX_ROUNDS)
         } else {
             preset.setCount
         },
@@ -256,4 +281,33 @@ data class WorkoutSetupUiState(
                 }
             }
     }
+}
+
+/** The setup state that runs this workout. */
+fun WorkoutPreset.toSetupState(): WorkoutSetupUiState =
+    WorkoutSetupUiState.initial(mode).withPreset(this)
+
+private const val SECONDS_PER_MINUTE = 60
+private const val MAX_ROUNDS = 99
+
+/** 99:59, the longest time the exact entry can show. */
+private const val MAX_FIELD_SECONDS = 5_999
+
+private const val SMALL_STEP = 5
+private const val MEDIUM_STEP = 15
+private const val LARGE_STEP = 30
+private const val MEDIUM_STEP_FROM = 120
+private const val LARGE_STEP_FROM = 300
+
+private fun stepAt(seconds: Int): Int = when {
+    seconds < MEDIUM_STEP_FROM -> SMALL_STEP
+    seconds < LARGE_STEP_FROM -> MEDIUM_STEP
+    else -> LARGE_STEP
+}
+
+private fun stepUp(seconds: Int): Int = stepAt(seconds).let { (seconds / it + 1) * it }
+
+private fun stepDown(seconds: Int): Int {
+    if (seconds <= 0) return 0
+    return stepAt(seconds - 1).let { (seconds - 1) / it * it }
 }

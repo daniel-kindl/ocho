@@ -37,71 +37,51 @@
     <string name="accessibility_settings">Settings</string>
 
     <!-- Home -->
-    <string name="home_choose_timer">Choose a timer</string>
+    <string name="home_last_workout">Last workout</string>
+    <string name="home_try_classic">Try the classic</string>
+    <string name="home_new_timer">New timer</string>
+    <string name="home_start_accessibility">Start %1$s</string>
     <string name="mode_emom_title">EMOM</string>
     <string name="mode_emom_subtitle">Every minute on the minute</string>
-    <string name="mode_emom_description">Repeat a timed interval with a beep at each minute.</string>
     <string name="mode_tabata_title">Tabata</string>
     <string name="mode_tabata_subtitle">Alternating work and rest</string>
-    <string name="mode_tabata_description">Work and rest phases alternate, each with its own colour and beep.</string>
     <string name="mode_amrap_title">AMRAP</string>
     <string name="mode_amrap_subtitle">As many rounds as possible</string>
-    <string name="mode_amrap_description">One unbroken block with no interval beeps, counting down to the finish.</string>
     <string name="mode_custom_title">Custom Timer</string>
-    <string name="mode_custom_subtitle">Custom sets and intervals</string>
-    <string name="mode_custom_description">Set your own rounds, work time, and rest time.</string>
+    <string name="mode_custom_short">Custom</string>
+    <string name="mode_custom_subtitle">Your own sets, work and rest</string>
 
     <!-- Setup and picker labels -->
-    <string name="setup_total">Total</string>
-    <string name="setup_interval">Interval</string>
-    <string name="setup_total_duration">Total duration</string>
+    <string name="setup_every">Every</string>
+    <string name="setup_less">Less: %1$s</string>
+    <string name="setup_more">More: %1$s</string>
+    <string name="setup_fewer_rounds">Fewer rounds</string>
+    <string name="setup_more_rounds">More rounds</string>
+    <string name="setup_fewer_sets">Fewer sets</string>
+    <string name="setup_more_sets">More sets</string>
+    <string name="setup_total_time">%1$s total</string>
+    <string name="setup_value">%1$s %2$s</string>
+    <string name="setup_edit">Enter the exact time</string>
+    <string name="setup_set">Set</string>
     <string name="setup_work">Work</string>
     <string name="setup_rest">Rest</string>
-    <string name="setup_sets">Sets</string>
-    <string name="setup_sets_unit">sets</string>
     <string name="setup_interval_error">The interval is longer than the total duration, so no interval beeps will fire. Shorten the interval or lengthen the workout.</string>
     <string name="duration_picker_value">Value picker</string>
     <string name="duration_picker_minutes">%1$s minutes</string>
     <string name="duration_picker_seconds">%1$s seconds</string>
     <string name="duration_minutes_short">min</string>
     <string name="duration_seconds_short">sec</string>
-    <plurals name="duration_minutes">
-        <item quantity="one">%1$dmin</item>
-        <item quantity="other">%1$dmin</item>
-    </plurals>
-    <plurals name="duration_seconds">
-        <item quantity="one">%1$ds</item>
-        <item quantity="other">%1$ds</item>
-    </plurals>
 
-    <!-- Setup summaries and generated preset names -->
-    <string name="pattern_emom">%1$d × %2$s</string>
-    <string name="pattern_tabata">%1$d × (%2$s work / %3$s rest)</string>
-    <string name="pattern_amrap">%1$s</string>
-    <string name="pattern_custom_with_rest">%1$d × (%2$s work / %3$s rest)</string>
-    <string name="pattern_custom_without_rest">%1$d × %2$s work</string>
-    <string name="preset_default_emom">%1$s / %2$s</string>
-    <string name="preset_default_tabata">%1$s / %2$s work / %3$s rest</string>
-    <string name="preset_default_amrap">%1$s</string>
-    <string name="preset_default_custom_with_rest">%1$d × %2$s work / %3$s rest</string>
-    <string name="preset_default_custom_without_rest">%1$d × %2$s work</string>
-    <string name="preset_summary_emom">%1$s total · every %2$s</string>
-    <string name="preset_summary_tabata">%1$s total · %2$s work · %3$s rest</string>
-    <string name="preset_summary_amrap">%1$s total</string>
-    <plurals name="preset_summary_custom_with_rest">
-        <item quantity="one">%1$d set · %2$s work · %3$s rest</item>
-        <item quantity="other">%1$d sets · %2$s work · %3$s rest</item>
-    </plurals>
-    <plurals name="preset_summary_custom_without_rest">
-        <item quantity="one">%1$d set · %2$s work</item>
-        <item quantity="other">%1$d sets · %2$s work</item>
-    </plurals>
+    <!-- Workout names and summaries -->
+    <string name="workout_name">%1$s %2$s</string>
+    <string name="workout_pair">%1$s/%2$s</string>
+    <string name="workout_times">%1$d × %2$s</string>
+    <string name="workout_with_total">%1$s · %2$s</string>
 
     <!-- Presets -->
     <string name="presets_title">Presets</string>
-    <string name="presets_empty">No saved presets yet. Save this workout to use it again.</string>
-    <string name="preset_load_accessibility">Load preset %1$s</string>
     <string name="preset_delete_accessibility">Delete %1$s</string>
+    <string name="preset_save_accessibility">Save preset</string>
     <string name="preset_save_title">Save Preset</string>
     <string name="preset_name_label">Preset name</string>
     <string name="preset_name_counter">%1$d / %2$d</string>
@@ -115,6 +95,9 @@
     <string name="phase_complete">Complete</string>
     <string name="phase_paused">%1$s · paused</string>
     <string name="session_progress">%1$s %2$d/%3$d</string>
+    <string name="session_time_left">%1$s left</string>
+    <string name="session_next">next: %1$s %2$s</string>
+    <string name="session_count_round">Round</string>
     <string name="session_round_unit">round</string>
     <string name="session_set_unit">set</string>
     <plurals name="session_round_count">
