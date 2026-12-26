@@ -193,13 +193,27 @@ fun PhaseLabel(text: String, onPlate: Color, modifier: Modifier = Modifier) {
  */
 @Composable
 fun ColumnScope.PhaseClock(text: String, onPlate: Color) {
+    FittedClock(
+        text = text,
+        template = CLOCK_TEMPLATE.padStart(text.length, '0'),
+        color = onPlate,
+        modifier = Modifier.weight(1f, fill = false),
+    )
+}
+
+/**
+ * A clock numeral as large as [modifier] leaves room for.
+ *
+ * @param template the text it is sized for, so that it need not resize with each digit.
+ */
+@Composable
+fun FittedClock(text: String, template: String, color: Color, modifier: Modifier = Modifier) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val reference = MaterialTheme.typography.displayLarge.copy(lineHeight = 1.em)
-    val template = CLOCK_TEMPLATE.padStart(text.length, '0')
 
     BoxWithConstraints(
-        modifier = Modifier.weight(1f, fill = false),
+        modifier = modifier,
         contentAlignment = Alignment.Center,
     ) {
         val clockSize = remember(constraints, template, density, reference) {
@@ -215,7 +229,7 @@ fun ColumnScope.PhaseClock(text: String, onPlate: Color) {
         Text(
             text = text,
             style = reference.copy(fontSize = clockSize),
-            color = onPlate,
+            color = color,
             textAlign = TextAlign.Center,
             maxLines = 1,
             softWrap = false,

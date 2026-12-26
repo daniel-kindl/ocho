@@ -154,13 +154,25 @@ In a window shorter than 480dp and at least 560dp wide, such as a phone in lands
 
 **Transition.** On phase change, the background colour crossfades over **340ms** on `cubic-bezier(.62,.02,.28,1)`. The text does not fade: each frame uses white, ink or black, the first that has 4.5:1 on the current plate. The audio cue and haptic fire **on the frame the interval flips** — never delayed by the animation. When the system animator duration scale is 0, the crossfade is zero and the colour swaps instantly; the cue is unaffected. Motion is decoration here, colour is information.
 
-### Setup screen — run timeline
+### Setup screen
 
-The configured workout is previewed as a proportional horizontal strip, so the user sees the shape of the session before starting it: an amber prepare segment, then alternating red work / light-green rest segments, capped by a violet complete segment. 44dp tall, 6dp radius, 2dp gaps between segments. Beneath it, three mono labels: start time, the pattern (`8 × (20s work / 10s rest)`), and end time.
+The timer itself, stopped. Not a form: no fields, no cards, no list of settings.
 
-### Empty state — presets
+- **Plates.** One full-width plate for each duration, in its phase colour, sharing the height: Work and Rest, or one plate named Every (EMOM) or Work (AMRAP). The number is Space Grotesk 700, as large as fits between two round 56dp buttons, minus and plus.
+- **Steps.** 5 seconds below 2:00, 15 below 5:00, 30 above, always to a multiple. A vertical drag on the number moves it one step for each 12dp. A tap opens the wheels for the exact time.
+- **Rounds.** Below the plates, at 24sp mono, with the total time under it and a minus and a plus button. A Custom Timer calls them sets. An AMRAP has none. A new duration keeps the rounds.
+- **Start.** 64dp, 12dp radius, the only filled button.
+- **Top bar.** Save, and for an open preset its name and Delete.
 
-Dashed 1dp `#DDE3E0` border, 12dp radius, centred body text: *"Presets appear here after you save a workout."* Describe the trigger, never the emptiness.
+In a window at least 560dp wide and wider than high, the rounds and Start move beside the plates.
+
+### Home screen
+
+What was used last comes first, one tap from its start.
+
+1. **Last workout.** A card with its name, a 12dp strip of its rounds in the phase colours, its length and Start. Before the first workout it offers Tabata 20/10 as "Try the classic".
+2. **Presets.** One row each. The row opens the preset, the round 48dp play button starts it. No presets, no section.
+3. **New timer.** The four modes in a 2 × 2 grid. Before the first workout, a list with one line about each.
 
 ---
 

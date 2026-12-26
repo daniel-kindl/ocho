@@ -12,7 +12,7 @@ import dev.danielkindl.ocho.domain.model.MAX_PRESET_NAME_LENGTH
 import dev.danielkindl.ocho.domain.model.limitPresetName
 
 /**
- * Names and saves the current configuration. Shared by both setup screens.
+ * Names and saves the current configuration. Shared by every mode.
  *
  * @param name the editable preset name, pre-filled with a default derived from the
  *   durations so saving is a single tap for anyone who does not care about naming.
@@ -54,7 +54,7 @@ fun SavePresetDialog(
     )
 }
 
-/** Confirms deleting a preset, naming it so the wrong chip is not removed by accident. */
+/** Confirms deleting a preset, naming it so the wrong one is not removed by accident. */
 @Composable
 fun DeletePresetDialog(
     presetName: String,

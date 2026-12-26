@@ -1,16 +1,8 @@
 package dev.danielkindl.ocho.ui.session
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
@@ -33,6 +25,7 @@ import dev.danielkindl.ocho.domain.model.SessionStatus
 import dev.danielkindl.ocho.domain.model.TabataConfig
 import dev.danielkindl.ocho.domain.model.WorkoutMode
 import dev.danielkindl.ocho.domain.model.toPlan
+import dev.danielkindl.ocho.ui.WithSystemBars
 import dev.danielkindl.ocho.ui.theme.OchoTheme
 import dev.danielkindl.ocho.ui.theme.phaseTheme
 import org.junit.Assert.assertEquals
@@ -167,22 +160,6 @@ class SessionLayoutTest {
                 }
             }
         }
-    }
-
-    /**
-     * Gives [content] the system bars of a window of its own shape.
-     *
-     * A forced size shrinks the density but keeps the insets of the real window in pixels,
-     * so the portrait bars of the phone would take half the height of a landscape window.
-     */
-    @Composable
-    private fun WithSystemBars(landscape: Boolean, content: @Composable () -> Unit) {
-        val bars = if (landscape) {
-            PaddingValues(top = 24.dp, end = 48.dp)
-        } else {
-            PaddingValues(top = 24.dp, bottom = 48.dp)
-        }
-        Box(Modifier.consumeWindowInsets(WindowInsets.safeDrawing).padding(bars)) { content() }
     }
 
     private companion object {

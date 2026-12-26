@@ -88,11 +88,10 @@ GitHub Actions executes an emulator test.
 
 For layout checks, exercise the setup and Settings screens at the default text
 size, at 1.3× font scale, in landscape, and with a short portrait viewport.
-Verify that the scrolling body can reveal every picker label and the Presets
-section above the fixed Start button, and that the Settings footer is fully
-visible at the bottom. Presets should remain compact two-line rows: the name may
-ellipsize, but its mode-specific summary must remain readable. The trailing delete
-control must retain a 48dp touch target. In the save dialog, long punctuation and
+Verify that every plate and its buttons can be reached above the fixed Start button, and
+that the Settings footer is fully visible at the bottom. On Home, presets should remain
+compact two-line rows: the name may ellipsize, but its summary must remain readable. The
+play button must retain a 48dp touch target. In the save dialog, long punctuation and
 Unicode input must stop at 50 characters without breaking an emoji or other
 surrogate pair.
 
