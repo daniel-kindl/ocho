@@ -11,6 +11,7 @@ import dev.danielkindl.ocho.domain.model.SessionRequest
 import dev.danielkindl.ocho.domain.model.SessionSnapshot
 import dev.danielkindl.ocho.domain.model.SessionStatus
 import dev.danielkindl.ocho.domain.model.WorkoutMode
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -38,18 +39,28 @@ import javax.inject.Singleton
  * [WorkoutEngine] interface.
  */
 @Singleton
-class SessionController @Inject constructor(
+class SessionController internal constructor(
     private val engineFactory: WorkoutEngineFactory,
     private val feedbackTrigger: FeedbackTrigger,
     private val audioPlayer: AudioPlayer,
     private val serviceLauncher: SessionServiceLauncher,
+    dispatcher: CoroutineDispatcher,
 ) {
+
+    /** The constructor the app uses. Only tests choose their own dispatcher. */
+    @Inject
+    constructor(
+        engineFactory: WorkoutEngineFactory,
+        feedbackTrigger: FeedbackTrigger,
+        audioPlayer: AudioPlayer,
+        serviceLauncher: SessionServiceLauncher,
+    ) : this(engineFactory, feedbackTrigger, audioPlayer, serviceLauncher, Dispatchers.Default)
 
     /**
      * Deliberately not a `viewModelScope`. That was the bug this release fixes: a
      * scope tied to the UI cancels the workout when the UI goes away.
      */
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
 
     private val _snapshot = MutableStateFlow<SessionSnapshot?>(null)
 
