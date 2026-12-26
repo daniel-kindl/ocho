@@ -25,6 +25,5 @@ A release overwrites what Play Console has for these two, so change them here.
 
 Video
 -----
-The video must be public or unlisted, embeddable and without ads.
-ocho-store-preview.mp4 is generated separately because Play Console accepts
-the video through a public or unlisted YouTube URL rather than a local upload.
+The video must be public or unlisted, embeddable and without ads. The file is not in this
+repository: Google Play takes a YouTube link, not an upload.
