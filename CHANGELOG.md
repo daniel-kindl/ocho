@@ -7,6 +7,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- Music stays quiet until the finish tone is over. Before, it came back at the
+  start of the tone.
+
+---
+
 ## [3.7.1] - Unreleased
 
  ### Security

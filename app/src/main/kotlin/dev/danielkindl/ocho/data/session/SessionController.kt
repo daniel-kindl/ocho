@@ -142,7 +142,9 @@ class SessionController internal constructor(
         engine?.stop()
         engine = null
         _snapshot.update { it?.copy(status = SessionStatus.Stopped) }
-        releaseResources()
+        focusReleaseJob?.cancel()
+        audioPlayer.abandonAudioFocus()
+        endSession()
     }
 
     /**
@@ -179,7 +181,9 @@ class SessionController internal constructor(
 
             SessionCue.Completed -> {
                 feedbackTrigger.trigger(isCompletion = true) { duck(audioPlayer::playCompletionSound) }
-                releaseResources()
+                // Focus stays with the release that duck() scheduled. Returning it here
+                // would bring music back over the finish tone.
+                endSession()
             }
         }
     }
@@ -203,16 +207,9 @@ class SessionController internal constructor(
         }
     }
 
-    /**
-     * Hands back everything the session was holding.
-     *
-     * Audio focus in particular must be returned, or other apps stay ducked
-     * indefinitely after the workout ends.
-     */
-    private fun releaseResources() {
+    /** Forgets the request and takes the foreground service down. */
+    private fun endSession() {
         activeRequest = null
-        focusReleaseJob?.cancel()
-        audioPlayer.abandonAudioFocus()
         serviceLauncher.stop()
     }
 
