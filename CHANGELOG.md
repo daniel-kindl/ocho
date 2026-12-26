@@ -7,6 +7,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- Rotating the phone during a workout no longer stacks up session screens. Before,
+  Done had to be pressed once more for each rotation.
+
+---
+
 ## [3.7.1] - Unreleased
 
  ### Security

@@ -84,7 +84,9 @@ private fun sessionRoute(
  * the user taps the ongoing notification.
  *
  * Runs once for each time the graph is composed: re-navigating on every state change
- * would trap the user on the session screen.
+ * would trap the user on the session screen. A rotation composes the graph again but
+ * restores the session screen too, and a second one on top would have to be closed
+ * separately.
  */
 @Composable
 internal fun OpenRunningSession(
@@ -92,7 +94,10 @@ internal fun OpenRunningSession(
     activeRequest: () -> SessionRequest?,
 ) {
     LaunchedEffect(Unit) {
-        activeRequest()?.let { request -> navController.navigate(sessionRoute(request)) }
+        val request = activeRequest() ?: return@LaunchedEffect
+        if (navController.currentDestination?.route != ROUTE_SESSION) {
+            navController.navigate(sessionRoute(request))
+        }
     }
 }
 
