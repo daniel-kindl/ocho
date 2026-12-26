@@ -1,15 +1,25 @@
 Ocho is an interval workout timer for HIIT, EMOM, Tabata, AMRAP and custom circuits. Red is work, green is rest, and each change comes with a sound and a vibration, so you can follow the workout without looking at the phone.
 
-Set the times on large numbers: tap plus or minus, drag, or type the exact time. A short countdown starts the workout. The screen then shows the time left, what comes next and the whole workout as a strip.
-
-Modes
-• EMOM: set the interval and the rounds
+Four timers
+• EMOM (every minute on the minute): set the interval and the rounds
 • Tabata: set work, rest and rounds
-• AMRAP: set the time and count your rounds with one large button
-• Custom: set work, rest and sets, with no rest after the last set
+• AMRAP (as many rounds as possible): set the time and count your rounds with one large button
+• Custom: set work, rest and sets, with no rest after the last set. Use it for circuits, boxing rounds, running intervals, kettlebells or stretching
 
-Start your last workout or a saved preset from the home screen with one tap. Pause and resume from the same point. The screen stays on during a workout.
+Quick to start
+• Set the times on large numbers: tap plus or minus, drag, or pick the exact time
+• Save presets, and start one or your last workout from the home screen with one tap
+• A short countdown gives you time to put the phone down
 
-Works offline. No account. No tracking.
+Easy to follow
+• The whole screen shows the phase, with a large clock you can read from a distance
+• See the time left, what comes next and the whole workout as a strip
+• Beeps count down the last 3 seconds. You can turn them off
+• The timer keeps running with sound when you lock the screen or open another app
+• Your music keeps playing and gets quieter for each sound
+• Pause and resume from the same point
 
-Ocho is open source (GPLv3). The Google Play version updates through Google Play.
+Private
+Ocho works offline. It has no account, no ads and no tracking, and your workouts stay on your phone.
+
+Ocho is open source (GPLv3). Questions or ideas? Write to support@danielkindl.dev.

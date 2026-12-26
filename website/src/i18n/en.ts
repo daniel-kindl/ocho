@@ -3,9 +3,9 @@ export const en = {
   locale: 'en',
   language: 'English',
   meta: {
-    homeTitle: 'Ocho - Android interval timer',
+    homeTitle: 'Ocho - Interval workout timer for Android',
     homeDescription:
-      'Ocho is an Android interval timer for EMOM, Tabata, AMRAP, and Custom Timer workouts. It works without an account.',
+      'Interval workout timer for Android: HIIT, EMOM, Tabata, AMRAP and custom circuits. Open source and offline, with no account, no ads and no tracking.',
     privacyTitle: 'Ocho - privacy policy',
     privacyDescription:
       'Read the Ocho privacy policy. Ocho has no account system, analytics, advertising, or Ocho cloud service.',
