@@ -28,7 +28,7 @@ fun DistributionUpdateSection(
     val context = LocalContext.current
     when (val currentState = state) {
         is UpdateUiState.Idle, is UpdateUiState.UpToDate -> ListItem(
-            headlineContent = { Text(stringResource(R.string.update_check_for_updates)) },
+            content = { Text(stringResource(R.string.update_check_for_updates)) },
             supportingContent = if (state is UpdateUiState.UpToDate) {
                 { Text(stringResource(R.string.update_up_to_date), style = MaterialTheme.typography.bodyMedium) }
             } else null,
@@ -39,11 +39,11 @@ fun DistributionUpdateSection(
             },
         )
         is UpdateUiState.Checking -> ListItem(
-            headlineContent = { Text(stringResource(R.string.update_checking)) },
+            content = { Text(stringResource(R.string.update_checking)) },
             trailingContent = { CircularProgressIndicator() },
         )
         is UpdateUiState.Available -> ListItem(
-            headlineContent = {
+            content = {
                 Text(stringResource(R.string.update_available_github, currentState.update.tagName))
             },
             supportingContent = { Text(currentState.update.releaseNotes, style = MaterialTheme.typography.bodyMedium) },
@@ -54,13 +54,13 @@ fun DistributionUpdateSection(
             },
         )
         is UpdateUiState.Downloading -> ListItem(
-            headlineContent = {
+            content = {
                 Text(stringResource(R.string.update_downloading, currentState.progressPercent))
             },
             supportingContent = { SessionProgressBar(progress = currentState.progressPercent / 100f) },
         )
         is UpdateUiState.ReadyToInstall -> ListItem(
-            headlineContent = {
+            content = {
                 Text(stringResource(R.string.update_ready_github, currentState.update.tagName))
             },
             trailingContent = {

@@ -58,9 +58,10 @@ class CustomWorkoutEngine(
 
     private suspend fun handle(event: TabataEvent) {
         when (event) {
+            // Leaves the status alone: a tick already in flight can land after pause() or
+            // stop(), and must not report the session as running again.
             is TabataEvent.Tick -> _snapshots.update {
                 it.copy(
-                    status = SessionStatus.Running,
                     phase = event.phase.toDomainPhase(),
                     remainingInPhaseMillis = event.remainingInPhaseMillis,
                     elapsedMillis = event.elapsedMillis,

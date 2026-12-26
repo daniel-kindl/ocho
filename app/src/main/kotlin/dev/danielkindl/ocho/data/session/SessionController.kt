@@ -11,6 +11,7 @@ import dev.danielkindl.ocho.domain.model.SessionRequest
 import dev.danielkindl.ocho.domain.model.SessionSnapshot
 import dev.danielkindl.ocho.domain.model.SessionStatus
 import dev.danielkindl.ocho.domain.model.WorkoutMode
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -38,18 +39,28 @@ import javax.inject.Singleton
  * [WorkoutEngine] interface.
  */
 @Singleton
-class SessionController @Inject constructor(
+class SessionController internal constructor(
     private val engineFactory: WorkoutEngineFactory,
     private val feedbackTrigger: FeedbackTrigger,
     private val audioPlayer: AudioPlayer,
     private val serviceLauncher: SessionServiceLauncher,
+    dispatcher: CoroutineDispatcher,
 ) {
+
+    /** The constructor the app uses. Only tests choose their own dispatcher. */
+    @Inject
+    constructor(
+        engineFactory: WorkoutEngineFactory,
+        feedbackTrigger: FeedbackTrigger,
+        audioPlayer: AudioPlayer,
+        serviceLauncher: SessionServiceLauncher,
+    ) : this(engineFactory, feedbackTrigger, audioPlayer, serviceLauncher, Dispatchers.Default)
 
     /**
      * Deliberately not a `viewModelScope`. That was the bug this release fixes: a
      * scope tied to the UI cancels the workout when the UI goes away.
      */
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
 
     private val _snapshot = MutableStateFlow<SessionSnapshot?>(null)
 
@@ -131,7 +142,9 @@ class SessionController @Inject constructor(
         engine?.stop()
         engine = null
         _snapshot.update { it?.copy(status = SessionStatus.Stopped) }
-        releaseResources()
+        focusReleaseJob?.cancel()
+        audioPlayer.abandonAudioFocus()
+        endSession()
     }
 
     /**
@@ -168,7 +181,9 @@ class SessionController @Inject constructor(
 
             SessionCue.Completed -> {
                 feedbackTrigger.trigger(isCompletion = true) { duck(audioPlayer::playCompletionSound) }
-                releaseResources()
+                // Focus stays with the release that duck() scheduled. Returning it here
+                // would bring music back over the finish tone.
+                endSession()
             }
         }
     }
@@ -192,16 +207,9 @@ class SessionController @Inject constructor(
         }
     }
 
-    /**
-     * Hands back everything the session was holding.
-     *
-     * Audio focus in particular must be returned, or other apps stay ducked
-     * indefinitely after the workout ends.
-     */
-    private fun releaseResources() {
+    /** Forgets the request and takes the foreground service down. */
+    private fun endSession() {
         activeRequest = null
-        focusReleaseJob?.cancel()
-        audioPlayer.abandonAudioFocus()
         serviceLauncher.stop()
     }
 

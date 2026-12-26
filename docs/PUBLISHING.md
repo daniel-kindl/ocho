@@ -21,9 +21,11 @@ version name and version codes must increase for every published update.
 The 2026-08-29 release-candidate calculation found `v3.7.0` to be the latest public
 stable tag, with no `feat` or breaking-change commit since it. The known Play
 candidate artifact was produced by successful Dev CI run [#115](https://github.com/daniel-kindl/ocho/actions/runs/32275637900)
-from source `a90a4d0` and declared `versionCode 16`. This branch therefore uses
+from source `a90a4d0` and declared `versionCode 16`. That release therefore used
 `versionName 3.7.1` and `versionCode 17`. Re-query the Play Console immediately
 before any future upload and raise the code if a newer artifact is already present.
+
+The 2026-12-26 release uses `versionName 3.8.0` and `versionCode 18`.
 
 The flavor/build-type application IDs are:
 

@@ -31,14 +31,16 @@ val devBuildNumber = (project.findProperty("devBuildNumber") as String?)?.toIntO
 
 android {
     namespace = "dev.danielkindl.ocho"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "dev.danielkindl.ocho"
         minSdk = 26
         targetSdk = 36
-        versionCode = 17
-        versionName = "3.7.1"
+        versionCode = 18
+        versionName = "3.8.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
 
