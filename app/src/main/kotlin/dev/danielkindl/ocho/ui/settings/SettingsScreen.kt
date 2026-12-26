@@ -117,7 +117,7 @@ fun SettingsScreen(
             onOpenPrivacyPolicy = {
                 context.startActivity(Intent(Intent.ACTION_VIEW, PRIVACY_POLICY_URI.toUri()))
             },
-            onOpenStoreListing = STORE_LISTING_URI?.let { uri -> { openStoreListing(context, uri) } },
+            onOpenStoreListing = storeListingUri?.let { uri -> { openStoreListing(context, uri) } },
             onSoundEnabled = viewModel::setSoundEnabled,
             onVibrationEnabled = viewModel::setVibrationEnabled,
             onCountdownBeepsEnabled = viewModel::setCountdownBeepsEnabled,
