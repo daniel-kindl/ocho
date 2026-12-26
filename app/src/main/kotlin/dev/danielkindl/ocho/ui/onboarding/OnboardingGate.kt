@@ -21,7 +21,6 @@ import dev.danielkindl.ocho.ui.components.NotificationPermissionOnboardingStep
 @Composable
 fun OnboardingGate(
     viewModel: OnboardingViewModel = hiltViewModel(),
-    onFinishedInSession: () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val storedCompletion by viewModel.isCompleted.collectAsStateWithLifecycle()
@@ -65,10 +64,7 @@ fun OnboardingGate(
         when (step) {
             1 -> OnboardingScreen(onContinue = { showNotificationStep = true })
             2 -> NotificationPermissionOnboardingStep(
-                onComplete = {
-                    viewModel.complete()
-                    onFinishedInSession()
-                },
+                onComplete = viewModel::complete,
             )
             else -> content()
         }

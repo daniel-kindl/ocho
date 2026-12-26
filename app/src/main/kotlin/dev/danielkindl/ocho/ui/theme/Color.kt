@@ -57,20 +57,23 @@ val Green950 = Color(0xFF0E1D16)
 /** Prepare phase, light theme. */
 val Amber500 = Color(0xFFE8A317)
 
-/** Prepare phase, dark theme. */
-val Amber700 = Color(0xFFA8720A)
+/** Prepare phase, dark theme. Light enough to differ from work, dark enough for white text. */
+val Amber700 = Color(0xFF9A6809)
 
 /** Error plate surface. The only red that is not a work phase. */
 val Red100 = Color(0xFFFDE0E1)
 
-/** Work phase, light theme. */
+/** Error colour of the Material scheme. Too light to carry white text as a phase plate. */
 val Red500 = Color(0xFFE5484D)
+
+/** Work phase, light theme. The lightest step of the hue that gives white text 4.5:1. */
+val Red600 = Color(0xFFD13B40)
 
 /** Work phase, dark theme; also error plate text and glyphs. */
 val Red700 = Color(0xFFB3282D)
 
-/** Complete phase, light theme. */
-val Violet500 = Color(0xFF7C6CF0)
+/** Complete phase, light theme. The lightest step of the hue that gives white text 4.5:1. */
+val Violet600 = Color(0xFF7160E3)
 
 /** Complete phase, dark theme. */
 val Violet700 = Color(0xFF5645C4)
@@ -92,7 +95,7 @@ val N50 = Color(0xFFF7F9F8)
 /** Raised surface in the light scheme, e.g. cards. */
 val N100 = Color(0xFFEDF1EF)
 
-/** Unused; reserved ramp step. */
+/** Dividers and dim surfaces in the light scheme. */
 val N200 = Color(0xFFDDE3E0)
 
 /** Hairline borders and dividers. */

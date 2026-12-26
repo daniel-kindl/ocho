@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
+import dev.danielkindl.ocho.ui.theme.PhaseTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
 
@@ -49,9 +50,6 @@ private val ICON_LABEL_GAP = 10.dp
 /** Hairline border, matching the card treatment. */
 private val CONTROL_BORDER_WIDTH = 1.dp
 
-/** Fill opacity for a control sitting on a phase plate. */
-private const val ON_PLATE_FILL = 0.18f
-
 /** Border opacity for an outlined control on a phase plate. */
 private const val ON_PLATE_BORDER = 0.35f
 
@@ -65,7 +63,7 @@ private const val ON_PLATE_BORDER = 0.35f
 fun PrimarySessionControl(
     label: String,
     icon: Painter,
-    onPlate: Color,
+    theme: PhaseTheme,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -76,8 +74,8 @@ fun PrimarySessionControl(
             .height(PRIMARY_CONTROL_HEIGHT),
         shape = ControlShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = onPlate.copy(alpha = ON_PLATE_FILL),
-            contentColor = onPlate,
+            containerColor = theme.controlFill,
+            contentColor = theme.onControl,
         ),
     ) {
         Icon(painter = icon, contentDescription = null, modifier = Modifier.size(CONTROL_ICON_SIZE))
