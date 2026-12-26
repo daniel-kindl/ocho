@@ -7,6 +7,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- The back gesture during the pre-start countdown asks before it ends the workout.
+  Before, it left the screen and the workout continued in the background.
+
+---
+
 ## [3.7.1] - Unreleased
 
  ### Security
