@@ -10,8 +10,24 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Fixed
-
+- A change of the device time during a workout, for example an automatic network
+  correction, no longer skips intervals or stalls the timer.
+- Rotating the phone during a workout no longer stacks up session screens. Before,
+  Done had to be pressed once more for each rotation.
+- Rotating the phone no longer brings back the notification question after "Not now",
+  also not over a running workout.
+- An update download goes on when you leave Settings. Before, leaving Settings
+  canceled it. (GitHub version only.)
 - A workout paused at the wrong moment no longer shows as running while its clock stands still.
+- The back gesture during the pre-start countdown asks before it ends the workout.
+  Before, it left the screen and the workout continued in the background.
+- Music stays quiet until the finish tone is over. Before, it came back at the
+  start of the tone.
+- The introduction no longer flashes at each start of the app. It shows only at the
+  first start.
+- The notification counts down 3, 2, 1 before a workout starts. Before, it showed 0:00.
+
+---
 
 ## [3.7.1] - Unreleased
 

@@ -24,7 +24,7 @@ abstract class AbstractPausableEngine(protected val clock: Clock) {
     /** Freezes elapsed time. Idempotent: pausing an already-paused engine does nothing. */
     open fun pause() {
         if (!isPaused) {
-            pauseStartTime = clock.currentTimeMillis()
+            pauseStartTime = clock.elapsedRealtimeMillis()
             isPaused = true
         }
     }
@@ -34,7 +34,7 @@ abstract class AbstractPausableEngine(protected val clock: Clock) {
         if (isPaused) {
             // Update totalPausedMs BEFORE clearing isPaused so the timer loop
             // sees the correct offset as soon as it exits the pause-check loop.
-            totalPausedMs += clock.currentTimeMillis() - pauseStartTime
+            totalPausedMs += clock.elapsedRealtimeMillis() - pauseStartTime
             isPaused = false
         }
     }
