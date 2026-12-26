@@ -143,11 +143,12 @@ val OnErrorSurface = Color(0xFFB3282D) // red-700
 **Layout.** Full-bleed phase colour behind everything, edge to edge, including behind the status bar (draw edge-to-edge; tint system bars to match the plate). Vertical stack, generous padding (24–32dp horizontal):
 
 1. **Phase label** — top. JetBrains Mono, 20sp, letter-spacing `0.08em`, uppercase (`WORK`, `REST`, `PREPARE`, `COMPLETE`). Full on-plate colour: reduced opacity takes it below 4.5:1.
-2. **Clock** — centre, the dominant element. Space Grotesk 700, as large as will fit (76sp is the reference on a phone; scale up on larger screens), letter-spacing `-0.03em`, line-height 1.0, **tabular figures** so digits never shift width. Format `MM:SS`.
-3. **Round counter** — below the clock. JetBrains Mono, 24sp, full on-plate colour. The elapsed time follows at 16sp. Format `round 3/8`.
-4. **Controls** — bottom. Pause/resume primary target is **96dp**; all other targets minimum **48dp**. The primary fill is ink at 18% over the plate.
+2. **Progress** — below the label. A 16dp strip with every work and rest interval in proportion, 2dp gaps, on-plate colour: solid for the time done, 32% for the time ahead. Below it, at 16sp, the time done on the left and the time left on the right. The prepare countdown has no strip.
+3. **Clock** — centre, the dominant element. Space Grotesk 700, as large as will fit (76sp is the reference on a phone; scale up on larger screens), letter-spacing `-0.03em`, line-height 1.0, **tabular figures** so digits never shift width. Format `MM:SS`.
+4. **Round counter** — below the clock. JetBrains Mono, 24sp, full on-plate colour. Format `round 3/8`. An AMRAP shows the rounds the athlete counted, `4 rounds`. Then the next interval at 20sp, `next: rest 0:15`. A window too short for both, also because of large text, leaves out the next interval.
+5. **Controls** — bottom. Pause/resume primary target is **96dp**; all other targets minimum **48dp**. In a running AMRAP the 96dp target is **Round**, and Pause and Stop share the row below it. The primary fill is ink at 18% over the plate.
 
-In a window shorter than 480dp and at least 560dp wide, such as a phone in landscape, the controls move beside the readout.
+In a window shorter than 480dp and at least 560dp wide, such as a phone in landscape, the controls move beside the readout and the progress sits above them.
 
 **Behaviour.** The screen holds a wake lock while a session runs, and keeps a live ongoing notification, so the clock survives a lock and a backgrounding.
 

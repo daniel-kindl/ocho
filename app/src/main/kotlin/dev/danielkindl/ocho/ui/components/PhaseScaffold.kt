@@ -232,15 +232,19 @@ fun ColumnScope.PhaseClock(text: String, onPlate: Color) {
  * touch targets.
  *
  * @param label names the phase.
+ * @param progress how far the workout is, if it has started. Below the label, or above
+ *   the controls when they are side by side: there is room there, and the clock needs it.
  * @param readout the clock and the lines below it, centred in the space that is left.
+ *   Its argument is false when the window or the text size leaves room for the essential lines only.
  * @param controls the buttons, at their full height in either arrangement.
  */
 @Composable
 fun SessionLayout(
     label: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    progress: @Composable () -> Unit = {},
     controls: @Composable ColumnScope.() -> Unit,
-    readout: @Composable ColumnScope.() -> Unit,
+    readout: @Composable ColumnScope.(hasRoom: Boolean) -> Unit,
 ) {
     BoxWithConstraints(
         modifier = modifier
@@ -248,6 +252,8 @@ fun SessionLayout(
             .safeDrawingPadding(),
     ) {
         val short = maxHeight < SHORT_WINDOW
+        // Large text takes the height that a short window does not have.
+        val hasRoom = maxHeight >= SHORT_WINDOW * LocalDensity.current.fontScale.coerceAtLeast(1f)
         if (short && maxWidth >= SIDE_BY_SIDE_WIDTH) {
             Row(
                 modifier = Modifier
@@ -256,8 +262,14 @@ fun SessionLayout(
                 horizontalArrangement = Arrangement.spacedBy(32.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                LabelledReadout(label, readout, Modifier.weight(1f).fillMaxHeight())
-                Controls(controls, Modifier.weight(1f))
+                LabelledReadout(label, { readout(true) }, Modifier.weight(1f).fillMaxHeight())
+                Controls(
+                    {
+                        progress()
+                        controls()
+                    },
+                    Modifier.weight(1f),
+                )
             }
         } else {
             Column(
@@ -265,7 +277,14 @@ fun SessionLayout(
                     .fillMaxSize()
                     .padding(horizontal = 24.dp, vertical = if (short) 16.dp else 32.dp),
             ) {
-                LabelledReadout(label, readout, Modifier.weight(1f).fillMaxWidth())
+                LabelledReadout(
+                    label = {
+                        label()
+                        progress()
+                    },
+                    readout = { readout(hasRoom) },
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
                 Controls(controls, Modifier.fillMaxWidth())
             }
         }
