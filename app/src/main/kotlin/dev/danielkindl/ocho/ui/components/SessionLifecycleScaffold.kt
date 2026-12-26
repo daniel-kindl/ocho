@@ -15,7 +15,8 @@ import dev.danielkindl.ocho.domain.model.SessionStatus
 /**
  * Shared session-screen lifecycle: keeps the screen on for as long as this composable is in
  * composition, navigates away once [status] reaches [SessionStatus.Stopped], and intercepts the
- * back gesture (while a session is running or paused) behind an exit-confirmation dialog.
+ * back gesture (while a session is counting in, running or paused) behind an exit-confirmation
+ * dialog.
  *
  * [content] receives `onRequestExit`, which the screen should wire to its own STOP controls
  * so they share the same confirmation flow as the back gesture.
@@ -45,7 +46,11 @@ fun SessionLifecycleScaffold(
     }
 
     var showExitConfirm by rememberSaveable { mutableStateOf(false) }
-    val canExit = status == SessionStatus.Running || status == SessionStatus.Paused
+    // Includes the count-in: the session outlives this screen, so an unguarded back there
+    // would leave the workout running with no screen to stop it from.
+    val canExit = status == SessionStatus.CountingDown ||
+        status == SessionStatus.Running ||
+        status == SessionStatus.Paused
 
     BackHandler(enabled = canExit) { showExitConfirm = true }
 
