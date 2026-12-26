@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Released version, such as 3.9.0'
+        description: 'Released version after 3.9.0, such as 3.10.0'
         required: true
         type: string
       status:

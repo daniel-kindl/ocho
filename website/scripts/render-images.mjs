@@ -81,12 +81,13 @@ const images = [
       ${phone('work', 300, 'position:absolute;right:56px;top:60px')}`,
   },
   {
+    // The search of Google Play cuts 68 px off each side, so the clocks stay well inside.
     file: 'docs/play-store/ocho-feature-graphic-1024x500.png',
     size: [1024, 500],
     phase: '',
     body: `<div class="work" style="position:absolute;inset:0 512px 0 0"></div><div class="rest" style="position:absolute;inset:0 0 0 512px"></div>
-      <div class="clock" style="position:absolute;left:0;width:512px;top:172px;text-align:center;font-size:204px;color:#fff">0:20</div>
-      <div class="clock" style="position:absolute;left:512px;width:512px;top:172px;text-align:center;font-size:204px;color:#0c110f">0:10</div>`,
+      <div class="clock" style="position:absolute;left:17px;width:512px;top:186px;text-align:center;font-size:160px;color:#fff">0:20</div>
+      <div class="clock" style="position:absolute;left:495px;width:512px;top:186px;text-align:center;font-size:160px;color:#0c110f">0:10</div>`,
   },
   store('screenshot-01-work', 'work', 'Red means<br>work.', 'work'),
   store('screenshot-02-setup', 'rest', 'Set it with<br>one thumb.', 'setup'),

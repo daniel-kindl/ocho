@@ -1,5 +1,5 @@
 /**
- * Sends one release to Google Play: the bundle, its release notes and the store images.
+ * Sends one release to Google Play: the bundle, its release notes, the description, the video link and the store images.
  *
  *   PLAY_SERVICE_ACCOUNT_JSON=... node tools/play-release.mjs <app.aab> <version> <draft|completed> <assets>
  *
@@ -30,6 +30,10 @@ const images = {
 const bundle = readFileSync(bundlePath);
 const notes = readFileSync(join(assets, 'release-notes.txt'), 'utf8').trim();
 if (notes.length === 0 || notes.length > 500) throw new Error(`The release notes have ${notes.length} characters; Google Play takes 1 to 500`);
+const fullDescription = readFileSync(join(assets, 'description.txt'), 'utf8').trim();
+if (fullDescription.length === 0 || fullDescription.length > 4000) throw new Error(`The description has ${fullDescription.length} characters; Google Play takes 1 to 4000`);
+const video = readFileSync(join(assets, 'video.txt'), 'utf8').trim();
+if (!/^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(video)) throw new Error(`${video} is not a plain link to a YouTube video`);
 const files = Object.entries(images).map(([type, names]) => [type, names.map((name) => readFileSync(join(assets, `${name}.png`)))]);
 
 const account = JSON.parse(process.env.PLAY_SERVICE_ACCOUNT_JSON);
@@ -80,6 +84,10 @@ try {
     releases: [{ name: version, versionCodes: [String(versionCode)], status, releaseNotes: [{ language: defaultLanguage, text: notes }] }],
   });
   console.log(`Production: ${version}, ${status}`);
+
+  // PATCH keeps the title and the short description, which are changed in Play Console.
+  await call('PATCH', `/${id}/listings/${defaultLanguage}`, { fullDescription, video });
+  console.log(`Description and video, ${defaultLanguage}`);
 
   for (const [type, pictures] of files) {
     await call('DELETE', `/${id}/listings/${defaultLanguage}/${type}`);

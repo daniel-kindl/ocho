@@ -60,6 +60,12 @@ assert.equal(sent.names.filter((name) => name === 'POST /E/listings/en-US/phoneS
 const [production] = JSON.parse(sent.requests.find(({ name }) => name === 'PUT /E/tracks/production').body).releases;
 assert.deepEqual([production.name, production.versionCodes, production.status], ['3.9.0', ['19'], 'completed']);
 
+// Only the text and the video: the title and the short description stay as they are in Play Console.
+const listing = JSON.parse(sent.requests.find(({ name }) => name === 'PATCH /E/listings/en-US').body);
+assert.deepEqual(Object.keys(listing).sort(), ['fullDescription', 'video']);
+assert.match(listing.fullDescription, /^Ocho is an interval workout timer/);
+assert.match(listing.video, /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
+
 assert.equal(failed.exitCode, 1);
 assert(!failed.names.includes('POST /E:commit'), 'a failed upload must not reach the store');
 assert.equal(failed.names.at(-1), 'DELETE /E');
