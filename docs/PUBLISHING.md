@@ -161,6 +161,9 @@ manual start and the approval of the maintainer in the `play-upload` environment
    `completed` releases it to all users after the review by Google. `draft` leaves the
    last step to you in Play Console.
 4. Approve the waiting job.
+5. Read its last line. When it says that the release is not in review yet, open Play Console,
+   Publishing overview, and send the changes for review. Google Play asks for this, for
+   example, after it rejected an earlier change.
 
 It uploads the AAB that the release workflow built for the tag, with the release notes and
 the store images of that tag, for the default language (`tools/play-release.mjs`). It is one
