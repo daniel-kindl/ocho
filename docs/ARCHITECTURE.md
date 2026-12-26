@@ -10,11 +10,11 @@ see the [README](../README.md).
 
 | Tool | Version |
 |------|---------|
-| Android Gradle Plugin | 9.3.2 |
-| Kotlin | 2.4.10 |
-| Gradle wrapper | 9.7 |
+| Android Gradle Plugin | `agp` in `gradle/libs.versions.toml` |
+| Kotlin | `kotlin` in `gradle/libs.versions.toml` |
+| Gradle wrapper | `gradle/wrapper/gradle-wrapper.properties` |
 | JDK | 17 |
-| Compile SDK | 37 |
+| Compile SDK | 37.2 |
 | Min Android SDK | 26 (Android 8.0) |
 | Target SDK | 36 |
 
@@ -72,7 +72,7 @@ app/src/main/kotlin/dev/danielkindl/ocho/       # shared source
 ├── data/
 │   ├── audio/          ToneAudioPlayer (ToneGenerator on STREAM_ALARM)
 │   ├── vibration/      VibrationManager
-│   ├── feedback/       FeedbackTrigger, settings-gated sound and vibration used by both modes
+│   ├── feedback/       FeedbackTrigger, settings-gated sound and vibration used by every mode
 │   ├── session/        SessionController (singleton owner of the running session),
 │   │                   SessionService (foreground service + partial wake lock),
 │   │                   SessionNotifications (ongoing notification and its controls),
@@ -143,10 +143,10 @@ silently falls behind and interval cues go missing. The service owns neither the
 nor its timing, it observes the controller and posts the ongoing notification.
 
 **`WorkoutEngine` keeps mode out of everything downstream.** It is a strategy interface
-implemented by `EmomWorkoutEngine`, `TabataWorkoutEngine` and `AmrapWorkoutEngine`, so
-the controller, the service, and the notification never learn which mode is running.
-The single branch on mode lives in `WorkoutEngineFactory`, as a `when` over the sealed
-`SessionRequest`. Sealing the request means adding a mode turns that `when` into a
+implemented by `EmomWorkoutEngine`, `TabataWorkoutEngine`, `AmrapWorkoutEngine` and
+`CustomWorkoutEngine`, so the controller, the service, and the notification never learn
+which mode is running. The single branch on mode lives in `WorkoutEngineFactory`, as a
+`when` over the sealed `SessionRequest`. Sealing the request means adding a mode turns that `when` into a
 compile error instead of a silent gap.
 
 ---
@@ -167,16 +167,17 @@ the `WorkoutSetupUiState.toPreset` boundary, so UI input and programmatic saves 
 the same storage contract.
 
 The mode travels as a navigation argument rather than as a destination, which is why
-there are two routes rather than six:
+there are two routes rather than eight:
 
 ```
 setup/{mode}
-session/{mode}/{total}/{first}/{second}
+session/{mode}/{total}/{first}/{second}/{third}
 ```
 
 `first` and `second` carry whatever the mode needs: interval for EMOM, work and rest
-for Tabata, neither for AMRAP. The names are deliberately generic, because naming them
-after one mode's meaning would mislead in the other two. Configuration travelling as
+for Tabata and Custom Timer, neither for AMRAP. `third` carries the set count of Custom
+Timer. The names are deliberately generic, because naming them after one mode's meaning
+would mislead in the others. Configuration travelling as
 route arguments is also what lets the session view model read its durations from
 `SavedStateHandle` and survive process recreation with no save and restore code.
 
@@ -226,7 +227,7 @@ behaviour change.
 
 The session screen's background is the primary information channel, not decoration.
 There are four states, each owning one full-bleed plate: prepare amber, work red,
-rest light green, complete violet. All of them resolve in `ui/theme/PhaseColors.kt`.
+rest light green, complete violet. All of them resolve in `ui/theme/PhaseTheme.kt`.
 
 Rest is a light plate on purpose. Red and mid-green sit at nearly the same
 lightness, so under deuteranopia they collapse into two similar mid-tone plates and
@@ -258,12 +259,18 @@ effectiveElapsed = now - startTime - totalPausedMs
 
 This keeps the anchoring intact across any number of pauses.
 
+The time source is Android's elapsed realtime, not the wall clock. The device can move
+the wall clock during a workout, for a network time correction or a manual change, and
+elapsed realtime does not follow it.
+
 ---
 
 ## Testing and coverage
 
 `domain/` and `data/` carry the unit tests, because they carry the logic. The GitHub
-updater and its validation are covered by flavor-specific JVM tests. Compose instrumentation tests
+updater and its validation are covered by flavor-specific JVM tests in `app/src/testGithub/`.
+Android Gradle takes the folder name from the variant, and ignores a folder with another
+name, such as `githubTest`, without a warning. Compose instrumentation tests
 cover Settings and Workout Setup semantics and accessibility, and CI compiles both
 flavor variants. CI does not execute an emulator suite: hosted attempts had repeated
 startup failures and an instrumentation failure. Local end-to-end checks use the
