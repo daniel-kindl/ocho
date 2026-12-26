@@ -1,7 +1,7 @@
 # Publishing Ocho
 
 This document describes the reproducible release variants and the GitHub Pages site.
-The commands below are run from the repository root with JDK 17:
+The commands below are run from the repository root with JDK 21:
 
 ```bash
 ./gradlew check
