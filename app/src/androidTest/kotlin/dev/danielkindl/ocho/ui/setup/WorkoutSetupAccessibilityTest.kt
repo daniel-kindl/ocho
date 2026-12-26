@@ -64,7 +64,8 @@ class WorkoutSetupAccessibilityTest {
         show(WorkoutMode.CUSTOM)
         described("Work 0:20").assertIsDisplayed()
         described("Rest 0:10").assertIsDisplayed()
-        composeRule.onNodeWithText("8 sets").assertIsDisplayed()
+        described("More sets").performClick()
+        composeRule.onNodeWithText("9 sets").assertIsDisplayed()
     }
 
     @Test

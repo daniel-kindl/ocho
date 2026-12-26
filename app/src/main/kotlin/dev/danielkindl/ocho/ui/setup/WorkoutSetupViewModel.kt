@@ -8,12 +8,14 @@ import dev.danielkindl.ocho.domain.model.WorkoutMode
 import dev.danielkindl.ocho.domain.model.WorkoutPreset
 import dev.danielkindl.ocho.domain.repository.RecentWorkoutRepository
 import dev.danielkindl.ocho.domain.repository.WorkoutPresetRepository
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 import javax.inject.Inject
 
@@ -72,9 +74,7 @@ class WorkoutSetupViewModel @Inject constructor(
     fun rememberStart() {
         val state = _uiState.value
         val name = source?.takeIf { it.toSetupState() == state }?.name.orEmpty()
-        viewModelScope.launch {
-            recentRepository.remember(state.toPreset(id = mode.name, name = name, fallbackName = ""))
-        }
+        write { recentRepository.remember(state.toPreset(id = mode.name, name = name, fallbackName = "")) }
     }
 
     /**
@@ -93,7 +93,7 @@ class WorkoutSetupViewModel @Inject constructor(
         val preset = if (opened == null) new else new.copy(id = opened.id)
         _openedPreset.value = preset
         source = preset
-        viewModelScope.launch { presetRepository.savePreset(preset) }
+        write { presetRepository.savePreset(preset) }
     }
 
     /** Deletes the preset that is open. The workout stays as it is set. */
@@ -101,6 +101,11 @@ class WorkoutSetupViewModel @Inject constructor(
         val preset = _openedPreset.value ?: return
         _openedPreset.value = null
         source = null
-        viewModelScope.launch { presetRepository.deletePreset(preset.id) }
+        write { presetRepository.deletePreset(preset.id) }
+    }
+
+    /** Runs [block] to its end, also when the screen closes and takes this scope with it. */
+    private fun write(block: suspend () -> Unit) {
+        viewModelScope.launch { withContext(NonCancellable) { block() } }
     }
 }

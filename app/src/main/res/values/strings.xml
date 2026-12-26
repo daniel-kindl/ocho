@@ -57,6 +57,8 @@
     <string name="setup_more">More: %1$s</string>
     <string name="setup_fewer_rounds">Fewer rounds</string>
     <string name="setup_more_rounds">More rounds</string>
+    <string name="setup_fewer_sets">Fewer sets</string>
+    <string name="setup_more_sets">More sets</string>
     <string name="setup_total_time">%1$s total</string>
     <string name="setup_value">%1$s %2$s</string>
     <string name="setup_edit">Enter the exact time</string>

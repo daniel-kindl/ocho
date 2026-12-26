@@ -239,7 +239,8 @@ internal fun SetupContent(
                         .windowInsetsPadding(
                             WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Bottom),
                         )
-                        .widthIn(max = SIDE_CONTROLS_WIDTH),
+                        .widthIn(max = SIDE_CONTROLS_WIDTH)
+                        .verticalScroll(rememberScrollState()),
                 )
             }
         } else {
@@ -337,12 +338,13 @@ private fun SetupControls(
 
 @Composable
 private fun RoundsStepper(state: WorkoutSetupUiState, onChange: (Int) -> Unit) {
+    val sets = state.mode == WorkoutMode.CUSTOM
     val container = MaterialTheme.colorScheme.surfaceVariant
     val content = MaterialTheme.colorScheme.onSurface
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         StepButton(
             icon = R.drawable.ic_minus,
-            description = stringResource(R.string.setup_fewer_rounds),
+            description = stringResource(if (sets) R.string.setup_fewer_sets else R.string.setup_fewer_rounds),
             container = container,
             content = content,
             onClick = { onChange(-1) },
@@ -369,7 +371,7 @@ private fun RoundsStepper(state: WorkoutSetupUiState, onChange: (Int) -> Unit) {
         }
         StepButton(
             icon = R.drawable.ic_plus,
-            description = stringResource(R.string.setup_more_rounds),
+            description = stringResource(if (sets) R.string.setup_more_sets else R.string.setup_more_rounds),
             container = container,
             content = content,
             onClick = { onChange(1) },
