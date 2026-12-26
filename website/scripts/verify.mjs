@@ -9,7 +9,6 @@ const socialImage = 'social/ocho-social-1200x630.png';
 const expectedPages = [
   'index.html',
   'privacy-policy.html',
-  'screenshots/mockup-export.html',
 ];
 const trackingPattern = /(?:google-analytics|googletagmanager|gtag\s*\(|plausible\.io|matomo|umami|hotjar|segment\.com|mixpanel|clarity\.ms|static\.cloudflareinsights\.com|beacon\.min\.js)/i;
 const errors = [];
@@ -74,6 +73,20 @@ function verifyExternalAnchorTargets(html, pageFile) {
   }
 }
 
+/** A file from another host shows that host each visitor, which the site promises not to do. */
+function verifyNoRemoteFiles(html, pageFile) {
+  for (const match of html.matchAll(/<(?:img|script|iframe|source|video|audio|link)\b[^>]*>/gi)) {
+    const tag = match[0];
+    if (/^<link/i.test(tag) && /\brel=["']canonical["']/i.test(tag)) continue;
+    for (const name of ['src', 'srcset', 'href']) {
+      const value = attributeValue(tag, name);
+      if (value && /^(?:https?:)?\/\//i.test(value) && !value.startsWith(`${siteOrigin}${basePath}/`)) {
+        fail(`${pageFile}: file from another host: ${value}`);
+      }
+    }
+  }
+}
+
 function distPathForUrl(raw, pageFile) {
   if (!raw || raw.startsWith('#') || raw.startsWith('data:') || raw.startsWith('mailto:') || raw.startsWith('tel:') || raw.startsWith('javascript:')) return null;
 
@@ -127,8 +140,10 @@ for (const page of expectedPages) {
   }
 
   verifyExternalAnchorTargets(html, page);
+  verifyNoRemoteFiles(html, page);
 
   const references = [...html.matchAll(/\b(?:href|src)=["']([^"']+)["']/gi)].map((match) => match[1]);
+  for (const match of html.matchAll(/\bdata-frames=["']([^"']+)["']/gi)) references.push(...match[1].split(' '));
   for (const reference of references) {
     const target = distPathForUrl(reference, page);
     if (target && !existsSync(target)) fail(`${page}: missing referenced output ${reference}`);

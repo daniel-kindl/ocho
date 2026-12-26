@@ -8,10 +8,10 @@ param(
 $ErrorActionPreference = "Stop"
 $assetRoot = Join-Path $RepoRoot "docs/play-store"
 $titleCard = Join-Path $assetRoot "ocho-video-title-1080x1920.png"
-$homeScreenshot = Join-Path $assetRoot "screenshot-home.png"
-$setup = Join-Path $assetRoot "screenshot-setup.png"
-$work = Join-Path $assetRoot "screenshot-work.png"
-$rest = Join-Path $assetRoot "screenshot-rest.png"
+$homeScreenshot = Join-Path $assetRoot "screenshot-04-home.png"
+$setup = Join-Path $assetRoot "screenshot-02-setup.png"
+$work = Join-Path $assetRoot "screenshot-01-work.png"
+$rest = Join-Path $assetRoot "screenshot-03-rounds.png"
 
 foreach ($path in @($FfmpegPath, $titleCard, $homeScreenshot, $setup, $work, $rest)) {
     if (-not (Test-Path -LiteralPath $path)) { throw "Missing video input: $path" }

@@ -26,6 +26,9 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Tabata and EMOM are set in rounds instead of total time.
 - Presets are on the home screen, for all timers together. Open one to delete it.
 - New presets get shorter names, such as "Tabata 20/10".
+- The website is new: you scroll through a workout, and the clock runs with you. It no
+  longer loads the Google Play badge from Google.
+- New README, social and Google Play images show the current app.
 
 ### Fixed
 - Stop keeps its full size and its label in landscape. The controls now sit beside

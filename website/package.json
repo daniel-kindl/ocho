@@ -6,6 +6,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "verify": "node scripts/verify.mjs",
+    "images": "node scripts/render-images.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
