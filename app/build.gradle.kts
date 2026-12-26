@@ -246,7 +246,7 @@ kover {
                 annotatedBy("androidx.compose.runtime.Composable")
 
                 // Thin by design: view models wire flows together and hold no logic of
-                // their own. Documented in CLAUDE.md as deliberately untested.
+                // their own. Documented in AGENTS.md as deliberately untested.
                 classes("*ViewModel")
 
                 // Colour and type tokens. Declarations, nothing to execute.
