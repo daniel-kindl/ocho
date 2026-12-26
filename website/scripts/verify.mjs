@@ -5,6 +5,7 @@ const dist = join(process.cwd(), 'dist');
 const siteOrigin = 'https://daniel-kindl.github.io';
 const siteOrigins = new Set([siteOrigin, 'https://danielkindl.dev']);
 const basePath = '/ocho';
+const supportEmail = 'support@danielkindl.dev';
 const socialImage = 'social/ocho-social-1200x630.png';
 const expectedPages = [
   'index.html',
@@ -70,6 +71,16 @@ function verifyExternalAnchorTargets(html, pageFile) {
     if (!rel.has('noopener') || !rel.has('noreferrer')) {
       fail(`${pageFile}: external link must use rel="noopener noreferrer": ${href}`);
     }
+  }
+}
+
+/** Mail to a wrong address is lost, and nobody sees an error. */
+function verifySupportEmail(html, pageFile) {
+  for (const [address] of html.matchAll(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g)) {
+    if (address !== supportEmail) fail(`${pageFile}: email address is ${address}, expected ${supportEmail}`);
+  }
+  if (pageFile === 'privacy-policy.html' && !html.includes(`href="mailto:${supportEmail}"`)) {
+    fail(`${pageFile}: link to ${supportEmail} is missing`);
   }
 }
 
@@ -154,6 +165,7 @@ for (const page of expectedPages) {
 
   verifyExternalAnchorTargets(html, page);
   verifyNoRemoteFiles(html, page);
+  verifySupportEmail(html, page);
 
   const references = [...html.matchAll(/\b(?:href|src)=["']([^"']+)["']/gi)].map((match) => match[1]);
   for (const match of html.matchAll(/\bdata-frames=["']([^"']+)["']/gi)) {
