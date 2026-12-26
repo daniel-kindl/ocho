@@ -57,6 +57,14 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      # CodeQL 2.27.7 stops at Kotlin 2.5: "too recent". The scan compiles the same source with
+      # the last Kotlin that it reads. The other workflows and the releases use the real version.
+      # Delete this step when a CodeQL release supports Kotlin 2.5 (github/codeql#23328).
+      - name: Use a Kotlin version that CodeQL supports
+        run: |
+          sed -i 's/^kotlin = ".*"$/kotlin = "2.4.21"/' gradle/libs.versions.toml
+          grep -qx 'kotlin = "2.4.21"' gradle/libs.versions.toml
+
       - name: Build
         run: ./gradlew assembleGithubDebug --stacktrace
 

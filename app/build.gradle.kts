@@ -187,6 +187,9 @@ dependencies {
 
     implementation(libs.hilt.android)
     kapt(libs.hilt.compiler)
+    // Hilt reads class metadata with kotlin-metadata-jvm, which accepts metadata up to one
+    // Kotlin minor ahead of itself. Track Kotlin here until Hilt's own version catches up.
+    kapt(libs.kotlin.metadata.jvm)
     implementation(libs.hilt.navigation.compose)
 
     implementation(libs.compose.material.icons.extended)
