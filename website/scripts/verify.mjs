@@ -79,7 +79,8 @@ function verifySupportEmail(html, pageFile) {
   for (const [address] of html.matchAll(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g)) {
     if (address !== supportEmail) fail(`${pageFile}: email address is ${address}, expected ${supportEmail}`);
   }
-  if (pageFile === 'privacy-policy.html' && !html.includes(`href="mailto:${supportEmail}"`)) {
+  const links = [...html.matchAll(/<a\s(?:[^>]*\s)?href=["']mailto:([^"'?]+)/gi)].map((match) => match[1]);
+  if (pageFile === 'privacy-policy.html' && !links.includes(supportEmail)) {
     fail(`${pageFile}: link to ${supportEmail} is missing`);
   }
 }
