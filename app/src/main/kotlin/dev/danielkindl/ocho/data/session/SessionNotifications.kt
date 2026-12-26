@@ -77,7 +77,7 @@ class SessionNotifications @Inject constructor(
 
         val paused = snapshot.status == SessionStatus.Paused
         builder.setContentTitle(title(snapshot, paused))
-        builder.setContentText(snapshot.remainingInPhaseMillis.formatCountdown())
+        builder.setContentText(remainingMillis(snapshot).formatCountdown())
 
         if (snapshot.isActive) {
             builder.addAction(
@@ -99,6 +99,14 @@ class SessionNotifications @Inject constructor(
 
         return builder.build()
     }
+
+    /** The count-in runs before the engine, so it reports its time in a field of its own. */
+    private fun remainingMillis(snapshot: SessionSnapshot): Long =
+        if (snapshot.status == SessionStatus.CountingDown) {
+            snapshot.countdownSecondsRemaining * MILLIS_PER_SECOND
+        } else {
+            snapshot.remainingInPhaseMillis
+        }
 
     private fun title(snapshot: SessionSnapshot, paused: Boolean): String {
         val phase = context.getString(snapshot.phase.labelRes())
@@ -160,5 +168,9 @@ class SessionNotifications @Inject constructor(
             intent,
             PendingIntent.FLAG_IMMUTABLE,
         )
+    }
+
+    private companion object {
+        const val MILLIS_PER_SECOND = 1_000L
     }
 }

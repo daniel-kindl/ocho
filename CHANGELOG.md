@@ -7,6 +7,13 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- The notification counts down 3, 2, 1 before a workout starts. Before, it showed 0:00.
+
+---
+
 ## [3.7.1] - Unreleased
 
  ### Security
