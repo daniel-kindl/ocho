@@ -30,9 +30,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Other apps' music must be quiet while a cue plays, and come back after it. */
+/** Music is quiet while a cue plays and comes back after it, and counted rounds are kept. */
 @OptIn(ExperimentalCoroutinesApi::class)
-class SessionControllerAudioFocusTest {
+class SessionControllerTest {
 
     private val audio = FakeAudioPlayer()
     private val service = FakeServiceLauncher()
@@ -82,6 +82,35 @@ class SessionControllerAudioFocusTest {
         assertFalse(audio.hasFocus)
         assertFalse(service.isRunning)
         assertEquals(SessionStatus.Stopped, controller.snapshot.value?.status)
+    }
+
+    @Test
+    fun `a counted round survives the next tick of the engine`() = runTest {
+        val controller = startWorkout()
+        runCurrent()
+
+        controller.countRound()
+        controller.countRound()
+        engine.snapshots.value = engine.snapshots.value.copy(elapsedMillis = 1_000L)
+        runCurrent()
+
+        assertEquals(1_000L, controller.snapshot.value?.elapsedMillis)
+        assertEquals(2, controller.snapshot.value?.countedRounds)
+    }
+
+    @Test
+    fun `a paused workout counts no rounds, and a new one starts at zero`() = runTest {
+        val controller = startWorkout()
+        runCurrent()
+        controller.countRound()
+        engine.snapshots.value = engine.snapshots.value.copy(status = SessionStatus.Paused)
+        runCurrent()
+
+        controller.countRound()
+        assertEquals(1, controller.snapshot.value?.countedRounds)
+
+        controller.start(SessionRequest.Amrap(AmrapConfig(totalDurationMillis = 60_000L)))
+        assertEquals(0, controller.snapshot.value?.countedRounds)
     }
 
     /** Starts a workout and lets the count-in pass. */

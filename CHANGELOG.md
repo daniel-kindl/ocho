@@ -9,6 +9,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- The workout screen shows the whole workout as a strip, with the time done and the
+  time left, and names what comes next.
+- An AMRAP counts your rounds: a large Round button adds one, and the total is on the
+  final screen.
+
 ### Fixed
 - Stop keeps its full size and its label in landscape. The controls now sit beside
   the clock there.

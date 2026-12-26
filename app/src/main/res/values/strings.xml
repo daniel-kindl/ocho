@@ -115,6 +115,9 @@
     <string name="phase_complete">Complete</string>
     <string name="phase_paused">%1$s · paused</string>
     <string name="session_progress">%1$s %2$d/%3$d</string>
+    <string name="session_time_left">%1$s left</string>
+    <string name="session_next">next: %1$s %2$s</string>
+    <string name="session_count_round">Round</string>
     <string name="session_round_unit">round</string>
     <string name="session_set_unit">set</string>
     <plurals name="session_round_count">

@@ -1,8 +1,16 @@
 package dev.danielkindl.ocho.ui.session
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
@@ -11,15 +19,20 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import dev.danielkindl.ocho.domain.model.AmrapConfig
 import dev.danielkindl.ocho.domain.model.Phase
+import dev.danielkindl.ocho.domain.model.SessionRequest
 import dev.danielkindl.ocho.domain.model.SessionSnapshot
 import dev.danielkindl.ocho.domain.model.SessionStatus
+import dev.danielkindl.ocho.domain.model.TabataConfig
 import dev.danielkindl.ocho.domain.model.WorkoutMode
+import dev.danielkindl.ocho.domain.model.toPlan
 import dev.danielkindl.ocho.ui.theme.OchoTheme
 import dev.danielkindl.ocho.ui.theme.phaseTheme
 import org.junit.Assert.assertEquals
@@ -34,10 +47,16 @@ class SessionLayoutTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun portrait_showsEverything() = assertUsable(DpSize(384.dp, 800.dp), fontScale = 1f)
+    fun portrait_showsEverything() {
+        assertUsable(DpSize(384.dp, 800.dp), fontScale = 1f)
+        composeRule.onNodeWithText("next: rest 0:15").assertIsDisplayed()
+    }
 
     @Test
-    fun landscape_showsEverything() = assertUsable(DpSize(800.dp, 360.dp), fontScale = 1f)
+    fun landscape_showsEverything() {
+        assertUsable(DpSize(800.dp, 360.dp), fontScale = 1f)
+        composeRule.onNodeWithText("next: rest 0:15").assertIsDisplayed()
+    }
 
     @Test
     fun landscape_withLargeText_showsEverything() = assertUsable(DpSize(800.dp, 360.dp), fontScale = 2f)
@@ -67,6 +86,27 @@ class SessionLayoutTest {
     fun narrowAndShort_showsEverything() = assertUsable(DpSize(320.dp, 400.dp), fontScale = 1f)
 
     @Test
+    fun amrap_countsWithTheLargeControl() {
+        var counted = 0
+        composeRule.setContent {
+            OchoTheme {
+                RunningContent(
+                    state = RUNNING.copy(mode = WorkoutMode.AMRAP, totalRounds = 0, countedRounds = 4),
+                    plan = SessionRequest.Amrap(AmrapConfig(480_000L)).toPlan(),
+                    theme = phaseTheme(Phase.WORK, dark = false),
+                    actions = SessionActions({}, {}, {}, onCountRound = { counted++ }),
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("4 rounds").assertIsDisplayed()
+        composeRule.onNodeWithText("Round").assertHeightIsAtLeast(96.dp).performClick()
+        composeRule.onNodeWithText("Pause").assertIsDisplayed()
+        composeRule.onNodeWithText("Stop").assertIsDisplayed()
+        composeRule.runOnIdle { assertEquals(1, counted) }
+    }
+
+    @Test
     fun clock_isLargeAndKeepsItsSizeWhileItCounts() {
         var remaining by mutableLongStateOf(600_000L)
         composeRule.setContent {
@@ -74,9 +114,9 @@ class SessionLayoutTest {
                 OchoTheme {
                     RunningContent(
                         state = RUNNING.copy(remainingInPhaseMillis = remaining),
+                        plan = PLAN,
                         theme = phaseTheme(Phase.WORK, dark = false),
-                        onPauseResume = {},
-                        onStop = {},
+                        actions = SessionActions({}, {}, {}, {}),
                     )
                 }
             }
@@ -106,6 +146,7 @@ class SessionLayoutTest {
         composeRule.onNodeWithText("0:42").assertIsDisplayed()
         composeRule.onNodeWithText("round 3/8").assertIsDisplayed()
         composeRule.onNodeWithText("02:18").assertIsDisplayed()
+        composeRule.onNodeWithText("05:42 left").assertIsDisplayed()
     }
 
     private fun showSession(size: DpSize, fontScale: Float) {
@@ -114,19 +155,38 @@ class SessionLayoutTest {
                 DeviceConfigurationOverride.ForcedSize(size) then
                     DeviceConfigurationOverride.FontScale(fontScale),
             ) {
-                OchoTheme {
-                    RunningContent(
-                        state = RUNNING,
-                        theme = phaseTheme(Phase.WORK, dark = false),
-                        onPauseResume = {},
-                        onStop = {},
-                    )
+                WithSystemBars(landscape = size.width > size.height) {
+                    OchoTheme {
+                        RunningContent(
+                            state = RUNNING,
+                            plan = PLAN,
+                            theme = phaseTheme(Phase.WORK, dark = false),
+                            actions = SessionActions({}, {}, {}, {}),
+                        )
+                    }
                 }
             }
         }
     }
 
+    /**
+     * Gives [content] the system bars of a window of its own shape.
+     *
+     * A forced size shrinks the density but keeps the insets of the real window in pixels,
+     * so the portrait bars of the phone would take half the height of a landscape window.
+     */
+    @Composable
+    private fun WithSystemBars(landscape: Boolean, content: @Composable () -> Unit) {
+        val bars = if (landscape) {
+            PaddingValues(top = 24.dp, end = 48.dp)
+        } else {
+            PaddingValues(top = 24.dp, bottom = 48.dp)
+        }
+        Box(Modifier.consumeWindowInsets(WindowInsets.safeDrawing).padding(bars)) { content() }
+    }
+
     private companion object {
+        val PLAN = SessionRequest.Tabata(TabataConfig(45_000L, 15_000L, 480_000L)).toPlan()
         val RUNNING = SessionSnapshot(
             mode = WorkoutMode.TABATA,
             status = SessionStatus.Running,

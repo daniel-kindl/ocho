@@ -1,5 +1,6 @@
 package dev.danielkindl.ocho.ui.session
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,13 +23,17 @@ import dev.danielkindl.ocho.domain.model.Phase
 import dev.danielkindl.ocho.domain.model.SessionSnapshot
 import dev.danielkindl.ocho.domain.model.SessionStatus
 import dev.danielkindl.ocho.domain.model.WorkoutMode
+import dev.danielkindl.ocho.domain.model.WorkoutPlan
+import dev.danielkindl.ocho.domain.model.segmentAfter
 import dev.danielkindl.ocho.ui.components.PhaseClock
 import dev.danielkindl.ocho.ui.components.PhaseLabel
 import dev.danielkindl.ocho.ui.components.PhaseScaffold
 import dev.danielkindl.ocho.ui.components.PrimarySessionControl
 import dev.danielkindl.ocho.ui.components.SecondarySessionControl
+import dev.danielkindl.ocho.ui.components.SessionControlRow
 import dev.danielkindl.ocho.ui.components.SessionLayout
 import dev.danielkindl.ocho.ui.components.SessionLifecycleScaffold
+import dev.danielkindl.ocho.ui.components.SessionProgress
 import dev.danielkindl.ocho.ui.theme.PhaseTheme
 
 /**
@@ -75,15 +80,14 @@ fun SessionScreen(
 
                 else -> RunningContent(
                     state = state,
+                    plan = viewModel.plan,
                     theme = theme,
-                    onPauseResume = {
-                        if (state.status == SessionStatus.Paused) {
-                            viewModel.resumeSession()
-                        } else {
-                            viewModel.pauseSession()
-                        }
-                    },
-                    onStop = onRequestExit,
+                    actions = SessionActions(
+                        onPause = viewModel::pauseSession,
+                        onResume = viewModel::resumeSession,
+                        onStop = onRequestExit,
+                        onCountRound = viewModel::countRound,
+                    ),
                 )
             }
         }
@@ -120,9 +124,10 @@ private fun CompleteContent(state: SessionSnapshot, onPlate: Color, onDone: () -
         },
     ) {
         PhaseClock(state.elapsedMillis.formatElapsed(), onPlate)
-        // AMRAP reports no round count, since its rounds are whatever the athlete
-        // managed. Omitted rather than shown as zero.
-        if (state.totalRounds > 0) {
+        // An AMRAP has only the rounds the athlete counted. None is left out rather
+        // than shown as zero, since not everyone counts them here.
+        val rounds = if (state.mode == WorkoutMode.AMRAP) state.countedRounds else state.totalRounds
+        if (rounds > 0) {
             ReadoutLine(
                 text = pluralStringResource(
                     if (state.mode == WorkoutMode.CUSTOM) {
@@ -130,8 +135,8 @@ private fun CompleteContent(state: SessionSnapshot, onPlate: Color, onDone: () -
                     } else {
                         R.plurals.session_round_count
                     },
-                    state.totalRounds,
-                    state.totalRounds,
+                    rounds,
+                    rounds,
                 ),
                 color = onPlate,
                 style = MaterialTheme.typography.headlineMedium,
@@ -140,18 +145,31 @@ private fun CompleteContent(state: SessionSnapshot, onPlate: Color, onDone: () -
     }
 }
 
+/**
+ * What the athlete can do in a running session.
+ *
+ * @property onPause freezes the workout.
+ * @property onResume continues it.
+ * @property onStop asks to end it.
+ * @property onCountRound counts one more round of an AMRAP.
+ */
+internal class SessionActions(
+    val onPause: () -> Unit,
+    val onResume: () -> Unit,
+    val onStop: () -> Unit,
+    val onCountRound: () -> Unit,
+)
+
 /** The running or paused session. Internal so that its layout can be tested. */
 @Composable
 internal fun RunningContent(
     state: SessionSnapshot,
+    plan: WorkoutPlan,
     theme: PhaseTheme,
-    onPauseResume: () -> Unit,
-    onStop: () -> Unit,
+    actions: SessionActions,
 ) {
     val isPaused = state.status == SessionStatus.Paused
-    val phaseName = stringResource(
-        if (state.phase == Phase.REST) R.string.phase_rest else R.string.phase_work,
-    )
+    val phaseName = stringResource(state.phase.nameRes())
 
     SessionLayout(
         label = {
@@ -160,43 +178,119 @@ internal fun RunningContent(
                 theme.onPlate,
             )
         },
-        controls = {
-            PrimarySessionControl(
-                label = stringResource(
-                    if (isPaused) R.string.action_resume else R.string.action_pause,
-                ),
-                icon = painterResource(
-                    if (isPaused) R.drawable.ic_play else R.drawable.ic_pause
-                ),
-                theme = theme,
-                onClick = onPauseResume,
-            )
-            SecondarySessionControl(
-                label = stringResource(R.string.action_stop),
+        progress = {
+            SessionProgress(
+                plan = plan,
+                elapsedMillis = state.elapsedMillis,
                 onPlate = theme.onPlate,
-                onClick = onStop,
+                modifier = Modifier.padding(top = 8.dp),
             )
         },
-    ) {
+        controls = { RunningControls(state, theme, actions) },
+    ) { hasRoom ->
         PhaseClock(state.remainingInPhaseMillis.formatCountdown(), theme.onPlate)
-        if (state.totalRounds > 0) {
+        RoundLine(state, theme.onPlate)
+        val next = plan.segmentAfter(state.phase, state.currentRound)
+        if (hasRoom && next != null) {
             ReadoutLine(
                 text = stringResource(
-                    R.string.session_progress,
-                    stringResource(state.mode.progressUnitRes()),
-                    state.currentRound,
-                    state.totalRounds,
+                    R.string.session_next,
+                    stringResource(next.phase.nameRes()).lowercase(),
+                    next.durationMillis.formatCountdown(),
                 ),
                 color = theme.onPlate,
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.titleMedium,
             )
         }
-        ReadoutLine(
-            text = state.elapsedMillis.formatElapsed(),
-            color = theme.onPlate,
-            style = MaterialTheme.typography.titleSmall,
+    }
+}
+
+/**
+ * Pause is the large control, except in a running AMRAP.
+ *
+ * There the athlete counts a round every minute or so and hardly ever pauses, so the
+ * control that is hit without looking counts the round.
+ */
+@Composable
+private fun RunningControls(
+    state: SessionSnapshot,
+    theme: PhaseTheme,
+    actions: SessionActions,
+) {
+    when {
+        state.status == SessionStatus.Paused -> PrimarySessionControl(
+            label = stringResource(R.string.action_resume),
+            icon = painterResource(R.drawable.ic_play),
+            theme = theme,
+            onClick = actions.onResume,
+        )
+
+        state.mode == WorkoutMode.AMRAP -> {
+            PrimarySessionControl(
+                label = stringResource(R.string.session_count_round),
+                icon = painterResource(R.drawable.ic_plus),
+                theme = theme,
+                onClick = actions.onCountRound,
+            )
+            SessionControlRow {
+                StopOrPause(R.string.action_pause, theme, actions.onPause, Modifier.weight(1f))
+                StopOrPause(R.string.action_stop, theme, actions.onStop, Modifier.weight(1f))
+            }
+            return
+        }
+
+        else -> PrimarySessionControl(
+            label = stringResource(R.string.action_pause),
+            icon = painterResource(R.drawable.ic_pause),
+            theme = theme,
+            onClick = actions.onPause,
         )
     }
+    StopOrPause(R.string.action_stop, theme, actions.onStop)
+}
+
+@Composable
+private fun StopOrPause(
+    @StringRes label: Int,
+    theme: PhaseTheme,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    SecondarySessionControl(
+        label = stringResource(label),
+        onPlate = theme.onPlate,
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun RoundLine(state: SessionSnapshot, onPlate: Color) {
+    val text = when {
+        state.mode == WorkoutMode.AMRAP -> pluralStringResource(
+            R.plurals.session_round_count,
+            state.countedRounds,
+            state.countedRounds,
+        )
+
+        state.totalRounds > 0 -> stringResource(
+            R.string.session_progress,
+            stringResource(state.mode.progressUnitRes()),
+            state.currentRound,
+            state.totalRounds,
+        )
+
+        else -> return
+    }
+    ReadoutLine(text = text, color = onPlate, style = MaterialTheme.typography.headlineMedium)
+}
+
+@StringRes
+private fun Phase.nameRes(): Int = when (this) {
+    Phase.PREPARE -> R.string.phase_prepare
+    Phase.WORK -> R.string.phase_work
+    Phase.REST -> R.string.phase_rest
+    Phase.COMPLETE -> R.string.phase_complete
 }
 
 private fun WorkoutMode.progressUnitRes(): Int =
