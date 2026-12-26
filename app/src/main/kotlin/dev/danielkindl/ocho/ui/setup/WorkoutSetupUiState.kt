@@ -134,6 +134,7 @@ data class WorkoutSetupUiState(
      */
     fun withSeconds(field: SetupField, seconds: Int): WorkoutSetupUiState {
         val value = seconds.coerceIn(if (canBeZero(field)) 0 else 1, MAX_FIELD_SECONDS)
+        if (value == secondsOf(field)) return this
         val minutes = value / SECONDS_PER_MINUTE
         val rest = value % SECONDS_PER_MINUTE
         val changed = when {
@@ -142,7 +143,7 @@ data class WorkoutSetupUiState(
             mode == WorkoutMode.AMRAP -> copy(totalMinutes = minutes, totalSeconds = rest)
             else -> copy(workMinutes = minutes, workSeconds = rest)
         }
-        return if (mode == WorkoutMode.AMRAP) changed else changed.withRounds(roundCount)
+        return changed.withTotalOf(roundCount.coerceAtLeast(1))
     }
 
     /**
@@ -170,13 +171,18 @@ data class WorkoutSetupUiState(
     fun withRounds(rounds: Int): WorkoutSetupUiState {
         // A preset from before rounds could be set may have more, and keeps them.
         val count = rounds.coerceIn(1, maxOf(MAX_ROUNDS, roundCount))
+        return if (count == roundCount) this else withTotalOf(count)
+    }
+
+    /** Stores the total that [rounds] take at the current durations. */
+    private fun withTotalOf(rounds: Int): WorkoutSetupUiState {
         val cycle = when (mode) {
             WorkoutMode.AMRAP -> return this
-            WorkoutMode.CUSTOM -> return copy(setCount = count)
+            WorkoutMode.CUSTOM -> return copy(setCount = rounds)
             WorkoutMode.EMOM -> secondsOf(SetupField.WORK)
             WorkoutMode.TABATA -> secondsOf(SetupField.WORK) + secondsOf(SetupField.REST)
         }
-        val total = count * cycle
+        val total = rounds * cycle
         return copy(totalMinutes = total / SECONDS_PER_MINUTE, totalSeconds = total % SECONDS_PER_MINUTE)
     }
 

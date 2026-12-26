@@ -384,6 +384,24 @@ class WorkoutSetupUiStateTest {
     }
 
     @Test
+    fun `a new duration keeps more rounds than can be set`() {
+        val stored = emom(totalMinutes = 60, intervalMinutes = 0, intervalSeconds = 30)
+        assertEquals(120, stored.withSeconds(SetupField.WORK, 60).roundCount)
+        assertEquals(120, stored.withSeconds(SetupField.WORK, 10).roundCount)
+    }
+
+    @Test
+    fun `setting a value to what it is changes nothing`() {
+        val partial = emom(totalMinutes = 1, totalSeconds = 5, intervalMinutes = 0, intervalSeconds = 20)
+        assertEquals(partial, partial.withSeconds(SetupField.WORK, 20))
+        assertEquals(partial, partial.withRounds(4))
+
+        val single = emom(totalMinutes = 0, totalSeconds = 3, intervalMinutes = 0, intervalSeconds = 5)
+        assertEquals("Fewer than one round", single, single.withRounds(0))
+        assertEquals("Shorter than the least step", single, single.stepped(SetupField.WORK, -1))
+    }
+
+    @Test
     fun `the total of a Tabata counts its last phase whole`() {
         val state = tabata(totalMinutes = 1, totalSeconds = 30, workSeconds = 40, restSeconds = 20)
         assertEquals(100_000L, state.runningMillis)
