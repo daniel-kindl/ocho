@@ -18,10 +18,17 @@ and the feature graphic from the captures in docs/images/captures.
 
 Texts
 -----
-description.txt    the full description, at most 4000 characters
-video.txt          the YouTube link of the store video, without extra parameters
+description.txt        the full description, at most 4000 characters
+video.txt              the YouTube link of the store video, without extra parameters
+title.txt              the title, at most 30 characters
+short-description.txt  the short description, at most 80 characters
 
-A release overwrites what Play Console has for these two, so change them here.
+A release overwrites what Play Console has for the first two, so change them here. It does not
+send the title and the short description: after a change here, paste them into Play Console.
+
+People find the app with the words in these texts. Use each search word where it reads
+naturally, and do not list or repeat them: Google Play rejects that. "Free" and "No ads" are
+not allowed in the title, and prices, offers and rankings in none of the texts.
 
 Video
 -----
