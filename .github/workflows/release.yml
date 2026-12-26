@@ -214,7 +214,7 @@ jobs:
       # first asset and then fails on the second, leaving a release users cannot
       # download anything from. Drafts stay writable, so all assets land first.
       - name: Create draft release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3
         with:
           tag_name: ${{ steps.version.outputs.VERSION }}
           name: "Ocho ${{ steps.version.outputs.VERSION }}"

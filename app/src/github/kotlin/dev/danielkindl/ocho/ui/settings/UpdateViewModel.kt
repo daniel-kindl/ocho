@@ -18,6 +18,7 @@ import dev.danielkindl.ocho.domain.repository.UpdateRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.danielkindl.ocho.R
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -134,6 +135,9 @@ class UpdateViewModel @Inject constructor(
                 )
                 pollDownload(update, downloadId)
             }.onFailure {
+                // Leaving Settings cancels this coroutine, not the download. Android goes
+                // on with it, and the stored job finds it again.
+                if (it is CancellationException) throw it
                 downloadId?.let(updateDownloader::remove)
                 pendingDownloadStore.clear()
                 _uiState.value = UpdateUiState.Error(
