@@ -348,6 +348,19 @@ private fun SettingsAboutSection(actions: SettingsContentActions) {
                 onClick = actions.onOpenFeedback,
             ),
         )
+        actions.onOpenStoreListing?.let { onOpenStoreListing ->
+            SettingsDivider()
+            ListItem(
+                content = { Text(stringResource(R.string.settings_rate)) },
+                supportingContent = { Text(stringResource(R.string.settings_rate_description)) },
+                trailingContent = { SettingsChevron() },
+                modifier = Modifier.clickable(
+                    role = Role.Button,
+                    onClickLabel = stringResource(R.string.settings_open_rate),
+                    onClick = onOpenStoreListing,
+                ),
+            )
+        }
         SettingsDivider()
         // Required, not decorative: bundled notices must travel with every copy.
         ListItem(
