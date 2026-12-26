@@ -158,7 +158,9 @@ manual start and the approval of the maintainer in the `play-upload` environment
 1. Update `docs/play-store/release-notes.txt`, `description.txt`, `video.txt` and the images in
    `docs/play-store/`.
 2. Release the version on GitHub, and bring the release into `dev`.
-3. Start **Play release** from the `dev` branch with the version, such as `3.9.0`.
+3. Start **Play release** from the `dev` branch with the version, such as `3.10.0`.
+   It works for releases after 3.9.0: older tags have no `description.txt` and `video.txt`, so
+   the job stops before it sends anything. Change the listing of 3.9.0 by hand in Play Console.
    `completed` releases it to all users after the review by Google. `draft` leaves the
    last step to you in Play Console.
 4. Approve the waiting job.
