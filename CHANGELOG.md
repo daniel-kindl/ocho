@@ -7,6 +7,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- A change of the device time during a workout, for example an automatic network
+  correction, no longer skips intervals or stalls the timer.
+
+---
+
 ## [3.7.1] - Unreleased
 
  ### Security

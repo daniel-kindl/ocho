@@ -259,6 +259,10 @@ effectiveElapsed = now - startTime - totalPausedMs
 
 This keeps the anchoring intact across any number of pauses.
 
+The time source is Android's elapsed realtime, not the wall clock. The device can move
+the wall clock during a workout, for a network time correction or a manual change, and
+elapsed realtime does not follow it.
+
 ---
 
 ## Testing and coverage
