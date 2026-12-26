@@ -10,9 +10,14 @@ import dev.danielkindl.ocho.domain.model.Phase
  * @property onPlate text and glyph colour, chosen to clear 4.5:1 against [plate].
  */
 data class PhaseTheme(val plate: Color, val onPlate: Color) {
-    /** Translucent fill of the primary session control, drawn over [plate]. */
+    /**
+     * Translucent fill of the primary session control, drawn over [plate].
+     *
+     * Ink on every plate. A white fill would lighten the plate behind a white label
+     * and take the label below 4.5:1.
+     */
     val controlFill: Color
-        get() = onPlate.copy(alpha = CONTROL_FILL_ALPHA)
+        get() = Ink.copy(alpha = CONTROL_FILL_ALPHA)
 }
 
 private const val CONTROL_FILL_ALPHA = 0.18f
@@ -23,7 +28,7 @@ private val Paper = N0
 /**
  * Resolves the plate and on-plate colours for [phase].
  *
- * **Rest is a light plate, and must not be "corrected" to a mid-green.** Red-500 and
+ * **Rest is a light plate, and must not be "corrected" to a mid-green.** Red-600 and
  * green-500 sit at almost the same lightness, so under deuteranopia — around 8% of
  * men, in a category that skews male — work and rest converge into two similar
  * mid-tone plates and the primary information channel fails outright.
@@ -38,9 +43,9 @@ private val Paper = N0
  */
 fun phaseTheme(phase: Phase, dark: Boolean): PhaseTheme = when (phase) {
     Phase.PREPARE -> if (dark) PhaseTheme(Amber700, Paper) else PhaseTheme(Amber500, Ink)
-    Phase.WORK -> if (dark) PhaseTheme(Red700, Paper) else PhaseTheme(Red500, Paper)
+    Phase.WORK -> if (dark) PhaseTheme(Red700, Paper) else PhaseTheme(Red600, Paper)
     Phase.REST -> if (dark) PhaseTheme(Green400, Ink) else PhaseTheme(Green200, Ink)
-    Phase.COMPLETE -> if (dark) PhaseTheme(Violet700, Paper) else PhaseTheme(Violet500, Paper)
+    Phase.COMPLETE -> if (dark) PhaseTheme(Violet700, Paper) else PhaseTheme(Violet600, Paper)
 }
 
 /**

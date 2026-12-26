@@ -69,15 +69,15 @@ This is the core of v2. The timer has exactly four states, each owning exactly o
 | Phase | Plate | On-plate text | Notes |
 |---|---|---|---|
 | `PREPARE` | `#E8A317` (amber-500) | `#0C110F` (ink) | Countdown before round 1 |
-| `WORK` | `#E5484D` (red-500) | `#FFFFFF` | The work interval |
+| `WORK` | `#D13B40` (red-600) | `#FFFFFF` | The work interval |
 | `REST` | `#B0D8BE` (green-200) | `#0C110F` (ink) | The rest interval |
-| `COMPLETE` | `#7C6CF0` (violet-500) | `#FFFFFF` | Session finished |
+| `COMPLETE` | `#7160E3` (violet-600) | `#FFFFFF` | Session finished |
 
 ### Dark theme
 
 | Phase | Plate | On-plate text |
 |---|---|---|
-| `PREPARE` | `#A8720A` (amber-700) | `#FFFFFF` |
+| `PREPARE` | `#9A6809` (amber-700) | `#FFFFFF` |
 | `WORK` | `#B3282D` (red-700) | `#FFFFFF` |
 | `REST` | `#5CA47C` (green-400) | `#0C110F` (ink) |
 | `COMPLETE` | `#5645C4` (violet-700) | `#FFFFFF` |
@@ -86,7 +86,7 @@ This is the core of v2. The timer has exactly four states, each owning exactly o
 
 This is a deliberate correction and must not be "fixed" back to a mid-green.
 
-Red-500 and green-500 sit at nearly the same lightness. Under deuteranopia — roughly 8% of men, in a category that skews male — they converge into two similar mid-tone plates, and the app's primary information channel fails for those users.
+Red-600 and green-500 sit at nearly the same lightness. Under deuteranopia — roughly 8% of men, in a category that skews male — they converge into two similar mid-tone plates, and the app's primary information channel fails for those users.
 
 Moving rest to a **light** plate makes work and rest differ by **lightness as well as hue**, so they stay distinct with no colour vision at all. The on-plate text polarity flips with it (white on work, ink on rest), which is a second, redundant signal. Dark theme holds rest at green-400 for the same reason — it is the one phase that does *not* drop to the 700 step.
 
@@ -117,14 +117,14 @@ private val Ink = Color(0xFF0C110F)
 private val Paper = Color(0xFFFFFFFF)
 
 fun phaseTheme(p: Phase, dark: Boolean): PhaseTheme = when (p) {
-    Phase.PREPARE  -> if (dark) PhaseTheme(Color(0xFFA8720A), Paper)
+    Phase.PREPARE  -> if (dark) PhaseTheme(Color(0xFF9A6809), Paper)
                       else      PhaseTheme(Color(0xFFE8A317), Ink)
     Phase.WORK     -> if (dark) PhaseTheme(Color(0xFFB3282D), Paper)
-                      else      PhaseTheme(Color(0xFFE5484D), Paper)
+                      else      PhaseTheme(Color(0xFFD13B40), Paper)
     Phase.REST     -> if (dark) PhaseTheme(Color(0xFF5CA47C), Ink)
                       else      PhaseTheme(Color(0xFFB0D8BE), Ink)
     Phase.COMPLETE -> if (dark) PhaseTheme(Color(0xFF5645C4), Paper)
-                      else      PhaseTheme(Color(0xFF7C6CF0), Paper)
+                      else      PhaseTheme(Color(0xFF7160E3), Paper)
 }
 
 // Errors never use the plate
@@ -142,10 +142,12 @@ val OnErrorSurface = Color(0xFFB3282D) // red-700
 
 **Layout.** Full-bleed phase colour behind everything, edge to edge, including behind the status bar (draw edge-to-edge; tint system bars to match the plate). Vertical stack, generous padding (24–32dp horizontal):
 
-1. **Phase label** — top. JetBrains Mono, 11–13sp, letter-spacing `0.08em`, uppercase (`WORK`, `REST`, `PREPARE`, `COMPLETE`). On-plate colour at ~82% opacity.
+1. **Phase label** — top. JetBrains Mono, 20sp, letter-spacing `0.08em`, uppercase (`WORK`, `REST`, `PREPARE`, `COMPLETE`). Full on-plate colour: reduced opacity takes it below 4.5:1.
 2. **Clock** — centre, the dominant element. Space Grotesk 700, as large as will fit (76sp is the reference on a phone; scale up on larger screens), letter-spacing `-0.03em`, line-height 1.0, **tabular figures** so digits never shift width. Format `MM:SS`.
-3. **Round counter** — below the clock. JetBrains Mono, 12–16sp, on-plate colour at ~82% opacity. Format `round 3/8`.
-4. **Controls** — bottom. Pause/resume primary target is **96dp**; all other targets minimum **48dp**.
+3. **Round counter** — below the clock. JetBrains Mono, 24sp, full on-plate colour. The elapsed time follows at 16sp. Format `round 3/8`.
+4. **Controls** — bottom. Pause/resume primary target is **96dp**; all other targets minimum **48dp**. The primary fill is ink at 18% over the plate.
+
+In a window shorter than 480dp, such as a phone in landscape, the controls move beside the readout.
 
 **Behaviour.** The screen holds a wake lock while a session runs, and keeps a live ongoing notification, so the clock survives a lock and a backgrounding.
 
@@ -175,7 +177,7 @@ Three families, no exceptions. All three are already vendored at `app/src/main/r
 | `titleMedium` | JetBrains Mono | 400 | 20sp | 0 | Round counts, durations, intervals |
 | `bodyLarge` | IBM Plex Sans | 400 | 16sp | 0 | Prose, settings labels. Line-height 1.65 |
 | `bodyMedium` | IBM Plex Sans | 400 | 14sp | 0 | UI text, secondary labels |
-| `labelSmall` | JetBrains Mono | 400 | 11sp | `0.08em` | Uppercase eyebrows, phase labels |
+| `labelSmall` | JetBrains Mono | 400 | 12sp | `0.08em` | Uppercase eyebrows |
 
 Minimum on-screen text: 12sp. Never set the clock below 48sp on any screen size.
 
@@ -233,10 +235,11 @@ Rules: stroke width **1.75**, rounded caps and joins, `currentColor`. Sizes 16dp
 
 | Token | Hex | Meaning in Ocho |
 |---|---|---|
-| amber-500 / 700 | `#E8A317` / `#A8720A` | Prepare phase |
+| amber-500 / 700 | `#E8A317` / `#9A6809` | Prepare phase |
 | red-100 | `#FDE0E1` | Error surface |
-| red-500 / 700 | `#E5484D` / `#B3282D` | Work phase / error text |
-| violet-500 / 700 | `#7C6CF0` / `#5645C4` | Complete phase |
+| red-500 | `#E5484D` | Error colour of the Material scheme |
+| red-600 / 700 | `#D13B40` / `#B3282D` | Work phase / error text |
+| violet-600 / 700 | `#7160E3` / `#5645C4` | Complete phase |
 | blue-500 | `#2E82F6` | Reserved — informational only |
 
 ### Spacing scale (dp)

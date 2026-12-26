@@ -7,6 +7,22 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- Stop keeps its full size and its label in landscape. The controls now sit beside
+  the clock there.
+- The clock is bold and fills the width of the screen. Before, it was thin and small.
+- The phase label, the round count and the elapsed time are larger, and all text on a
+  phase colour has a contrast of at least 4.5:1. The light work, light complete and
+  dark prepare colours are slightly darker for this.
+- Cards and dialogs use Ocho's green-grey instead of purple-grey.
+- The status bar icons stay visible in the light theme after a workout.
+- "Not now" on the notification question is remembered. Before, the question came back
+  at each start of the app.
+
+---
+
 ## [3.8.0] - 2026-12-26
 
 ### Fixed

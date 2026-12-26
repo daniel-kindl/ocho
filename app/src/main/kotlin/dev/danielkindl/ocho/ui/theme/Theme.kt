@@ -11,6 +11,11 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
+/*
+ * Every surface role is set. One left out falls back to a purple-grey Material default,
+ * which is what cards and dialogs then show.
+ */
+
 internal val DarkColors = darkColorScheme(
     primary = Green400,
     onPrimary = N950,
@@ -26,6 +31,15 @@ internal val DarkColors = darkColorScheme(
     error = Red500,
     onError = N0,
     outline = N700,
+    outlineVariant = N700,
+    surfaceTint = Green400,
+    surfaceDim = N950,
+    surfaceBright = N700,
+    surfaceContainerLowest = N950,
+    surfaceContainerLow = N900,
+    surfaceContainer = N900,
+    surfaceContainerHigh = N800,
+    surfaceContainerHighest = N800,
 )
 
 internal val LightColors = lightColorScheme(
@@ -43,6 +57,15 @@ internal val LightColors = lightColorScheme(
     error = Red500,
     onError = N0,
     outline = N300,
+    outlineVariant = N200,
+    surfaceTint = Green500,
+    surfaceDim = N200,
+    surfaceBright = N0,
+    surfaceContainerLowest = N0,
+    surfaceContainerLow = N50,
+    surfaceContainer = N100,
+    surfaceContainerHigh = N100,
+    surfaceContainerHighest = N100,
 )
 
 /**
