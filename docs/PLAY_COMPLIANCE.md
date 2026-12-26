@@ -40,8 +40,7 @@ declaration:
    purpose; the user can stop the workout explicitly at any time.
 6. Demonstration video: upload a public or unlisted video showing the complete flow
    above, including backgrounding and screen-off behavior, and record its URL in the
-   Play Console declaration. The repository's local preview video is not itself a
-   hosted declaration URL.
+   Play Console declaration. The store video does not show this flow.
 
 `specialUse` is used because an interval timer is not media playback, data sync,
 health tracking, location, or another defined service type. Google reviews special-use
