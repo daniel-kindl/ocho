@@ -79,9 +79,14 @@ private fun sessionRoute(
     third: Long = 0L,
 ): String = "session/${mode.name}/$total/$first/$second/$third"
 
-/** Opens the session screen, which starts the workout. */
+/**
+ * Opens the session screen, which starts the workout.
+ *
+ * Single top, because the setup screen still takes taps while it fades out. A double
+ * tap would otherwise open two session screens, and each has to be closed.
+ */
 internal fun NavController.startSession(request: SessionRequest) {
-    navigate(sessionRoute(request))
+    navigate(sessionRoute(request)) { launchSingleTop = true }
 }
 
 /**

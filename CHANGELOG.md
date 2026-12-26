@@ -7,6 +7,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- A double tap on Start opens one session screen. Before, it opened two, and both had
+  to be closed.
+
+---
+
 ## [3.7.1] - Unreleased
 
  ### Security
