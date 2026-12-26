@@ -116,6 +116,11 @@ fun SettingsScreen(
             onOpenPrivacyPolicy = {
                 context.startActivity(Intent(Intent.ACTION_VIEW, PRIVACY_POLICY_URI.toUri()))
             },
+            onOpenStoreListing = if (BuildConfig.SELF_UPDATER_ENABLED) {
+                null
+            } else {
+                { context.startActivity(Intent(Intent.ACTION_VIEW, STORE_LISTING_URI.toUri())) }
+            },
             onSoundEnabled = viewModel::setSoundEnabled,
             onVibrationEnabled = viewModel::setVibrationEnabled,
             onCountdownBeepsEnabled = viewModel::setCountdownBeepsEnabled,
@@ -136,6 +141,8 @@ class SettingsContentActions(
     val onOpenNotifications: () -> Unit,
     /** Opens the published privacy policy. */
     val onOpenPrivacyPolicy: () -> Unit,
+    /** Opens the store listing for a rating, or null in a version that no store installed. */
+    val onOpenStoreListing: (() -> Unit)?,
     /** Persists a new sound preference. */
     val onSoundEnabled: (Boolean) -> Unit,
     /** Persists a new vibration preference. */
@@ -468,6 +475,7 @@ private fun openNotificationSettings(context: Context) {
 }
 
 private const val PRIVACY_POLICY_URI = "https://daniel-kindl.github.io/ocho/privacy-policy.html"
+private const val STORE_LISTING_URI = "https://play.google.com/store/apps/details?id=dev.danielkindl.ocho"
 private const val FEEDBACK_EMAIL = "support@danielkindl.dev"
 private const val FEEDBACK_ISSUES_URI = "https://github.com/daniel-kindl/ocho/issues"
 

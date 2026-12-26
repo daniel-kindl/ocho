@@ -97,6 +97,24 @@ class SettingsAccessibilityTest {
     }
 
     @Test
+    fun rateRowOpensTheStore() {
+        var opened = 0
+        setSettings(onOpenStoreListing = { opened++ })
+
+        composeRule.onNodeWithText("Rate Ocho").assert(hasClickAction()).performClick()
+
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun rateRowIsHiddenWithoutAStore() {
+        setSettings(onOpenStoreListing = null)
+
+        composeRule.onNodeWithText("Feedback").assertExists()
+        composeRule.onNodeWithText("Rate Ocho").assertDoesNotExist()
+    }
+
+    @Test
     fun extractedSettingsSectionsRemainVisibleAsHeadings() {
         setSettings()
 
@@ -135,6 +153,7 @@ class SettingsAccessibilityTest {
         onOpenFeedback: () -> Unit = {},
         onOpenNotifications: () -> Unit = {},
         onOpenPrivacyPolicy: () -> Unit = {},
+        onOpenStoreListing: (() -> Unit)? = null,
         onSoundEnabled: (Boolean) -> Unit = {},
         onVibrationEnabled: (Boolean) -> Unit = {},
         onCountdownBeepsEnabled: (Boolean) -> Unit = {},
@@ -151,6 +170,7 @@ class SettingsAccessibilityTest {
                         onOpenFeedback = onOpenFeedback,
                         onOpenNotifications = onOpenNotifications,
                         onOpenPrivacyPolicy = onOpenPrivacyPolicy,
+                        onOpenStoreListing = onOpenStoreListing,
                         onSoundEnabled = onSoundEnabled,
                         onVibrationEnabled = onVibrationEnabled,
                         onCountdownBeepsEnabled = onCountdownBeepsEnabled,
