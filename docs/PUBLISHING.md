@@ -212,8 +212,8 @@ deploys `website/dist/` after every push to `main`. The Android release workflow
 not deploy the website. In
 repository settings, the maintainer must enable Pages with **Source: GitHub Actions**
 if it is not already enabled. The workflow cannot change that repository setting.
-The Google Play CTA intentionally remains “Google Play coming soon” until a real
-listing URL exists.
+The website shows screens of the app, so a website change that shows a new feature goes
+to `main` with the release of that feature.
 
 Before treating the website as production-ready, perform the deployed-site check in
 [docs/WEBSITE_DEPLOYMENT.md](WEBSITE_DEPLOYMENT.md). A clean request on 2026-08-29

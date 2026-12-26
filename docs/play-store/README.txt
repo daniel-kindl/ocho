@@ -1,4 +1,4 @@
-﻿OCHO PLAY STORE ASSETS
+OCHO PLAY STORE ASSETS
 
 Required uploads
 ----------------
@@ -7,14 +7,12 @@ ocho-feature-graphic-1024x500.png  1024 x 500 PNG
 
 Screenshots
 -----------
-Upload screenshot-home.png, screenshot-setup.png, screenshot-work.png, and
-screenshot-rest.png as portrait phone screenshots. These were captured from
-the current Pixel 9a emulator flow; setup includes the compact two-line preset
-list and the work/rest screens show the live phase colors. The AMRAP preset example
-uses distinct Quick Start, Steady Pace, and Long Burn entries rather than duplicate
-durations. Preset names are capped at 50 Unicode characters in the save dialog.
-screenshot-colour-vision.png is an optional
-landscape screenshot and can be omitted from the first listing.
+Phone:             screenshot-01-work.png to screenshot-06-done.png, 1080 x 1920 PNG
+7-inch tablet:     tablet-7-home.png, tablet-7-setup.png, tablet-7-work.png
+10-inch tablet:    tablet-10-home.png, tablet-10-setup.png, tablet-10-work.png
+
+Upload them in the order of their numbers. "npm run images" in website/ renders them
+and the feature graphic from the captures in docs/images/captures.
 
 Video
 -----

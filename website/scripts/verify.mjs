@@ -9,7 +9,6 @@ const socialImage = 'social/ocho-social-1200x630.png';
 const expectedPages = [
   'index.html',
   'privacy-policy.html',
-  'screenshots/mockup-export.html',
 ];
 const trackingPattern = /(?:google-analytics|googletagmanager|gtag\s*\(|plausible\.io|matomo|umami|hotjar|segment\.com|mixpanel|clarity\.ms|static\.cloudflareinsights\.com|beacon\.min\.js)/i;
 const errors = [];
@@ -74,6 +73,33 @@ function verifyExternalAnchorTargets(html, pageFile) {
   }
 }
 
+/** A file from another host shows that host each visitor, which the site promises not to do. */
+function verifyNoRemoteFiles(html, pageFile) {
+  for (const match of html.matchAll(/<(?:img|script|iframe|source|video|audio|link)\b[^>]*>/gi)) {
+    const tag = match[0];
+    if (/^<link/i.test(tag) && /\brel=["']canonical["']/i.test(tag)) continue;
+    for (const name of ['src', 'srcset', 'href']) {
+      const value = attributeValue(tag, name) ?? '';
+      for (const file of name === 'srcset' ? value.split(',') : [value]) verifyLocalFile(file.trim(), pageFile);
+    }
+  }
+}
+
+function verifyLocalFile(file, source) {
+  if (/^(?:https?:)?\/\//i.test(file) && !file.startsWith(`${siteOrigin}${basePath}/`)) {
+    fail(`${source}: file from another host: ${file}`);
+  }
+}
+
+/** The README shows files of the repository. */
+function verifyReadmeImages() {
+  const repository = join(process.cwd(), '..');
+  const readme = readFileSync(join(repository, 'README.md'), 'utf8');
+  for (const match of readme.matchAll(/<img\s+[^>]*src="([^"]+)"/gi)) {
+    if (!/^https?:/i.test(match[1]) && !existsSync(join(repository, match[1]))) fail(`README.md: missing image ${match[1]}`);
+  }
+}
+
 function distPathForUrl(raw, pageFile) {
   if (!raw || raw.startsWith('#') || raw.startsWith('data:') || raw.startsWith('mailto:') || raw.startsWith('tel:') || raw.startsWith('javascript:')) return null;
 
@@ -127,13 +153,21 @@ for (const page of expectedPages) {
   }
 
   verifyExternalAnchorTargets(html, page);
+  verifyNoRemoteFiles(html, page);
 
   const references = [...html.matchAll(/\b(?:href|src)=["']([^"']+)["']/gi)].map((match) => match[1]);
+  for (const match of html.matchAll(/\bdata-frames=["']([^"']+)["']/gi)) {
+    const frames = match[1].split(' ');
+    for (const frame of frames) verifyLocalFile(frame, page);
+    references.push(...frames);
+  }
   for (const reference of references) {
     const target = distPathForUrl(reference, page);
     if (target && !existsSync(target)) fail(`${page}: missing referenced output ${reference}`);
   }
 }
+
+verifyReadmeImages();
 
 const socialPath = join(dist, socialImage);
 if (!existsSync(socialPath)) {
@@ -157,6 +191,7 @@ for (const file of filesUnder(dist)) {
   if (extension === 'css') {
     for (const match of contents.matchAll(/url\(["']?([^"')]+)["']?\)/gi)) {
       const sourcePath = relative(dist, file).replace(/\\/g, '/');
+      verifyLocalFile(match[1], sourcePath);
       const target = distPathForUrl(match[1], sourcePath);
       if (target && !existsSync(target)) fail(`${relative(dist, file)}: missing referenced asset ${match[1]}`);
     }

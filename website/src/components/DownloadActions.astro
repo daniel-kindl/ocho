@@ -1,62 +1,21 @@
 ---
+import { siteCopy as copy } from '../i18n';
+import { githubReleaseUrl, playListingUrl } from '../site-config';
+
 interface Props {
-  class?: string;
+  tone: 'ink' | 'paper';
 }
 
-import { siteCopy as copy } from '../i18n';
-import { githubReleaseUrl, playListing } from '../site-config';
-
-const { class: className = 'download-actions' } = Astro.props;
+const { tone } = Astro.props;
 ---
 
-<div class={className}>
-  <a class="download-badge-link" href={playListing.url} target="_blank" rel="noopener noreferrer" aria-label={playListing.ariaLabel}>
-    <img
-      class="download-badge"
-      src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
-      alt="Get it on Google Play"
-      width="646"
-      height="250"
-      loading="lazy"
-    />
+<div class="downloads">
+  <a class={`button button-${tone}`} href={playListingUrl} target="_blank" rel="noopener noreferrer" aria-label={copy.downloads.playAria}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg>
+    {copy.downloads.play}
   </a>
-  <a class="download-badge-link" href={githubReleaseUrl} target="_blank" rel="noopener noreferrer" aria-label={copy.downloads.githubAria}>
-    <img
-      class="download-badge"
-      src="/ocho/badges/github-apk.svg"
-      alt="Download the Ocho APK from GitHub"
-      width="646"
-      height="250"
-      loading="lazy"
-    />
+  <a class="button button-outline" href={githubReleaseUrl} target="_blank" rel="noopener noreferrer" aria-label={copy.downloads.githubAria}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+    {copy.downloads.github}
   </a>
 </div>
-
-<style>
-  .download-badge-link {
-    display: inline-flex;
-    align-items: center;
-    border-radius: 0.5rem;
-    transition: transform 150ms ease, opacity 150ms ease;
-  }
-
-  .download-badge-link:hover {
-    transform: translateY(-2px);
-  }
-
-  .download-badge-link:active {
-    transform: translateY(0);
-  }
-
-  .download-badge {
-    display: block;
-    width: auto;
-    height: 60px;
-  }
-
-  @media (max-width: 480px) {
-    .download-badge {
-      height: 54px;
-    }
-  }
-</style>
